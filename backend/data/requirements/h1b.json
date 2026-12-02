@@ -1,0 +1,228 @@
+{
+  "visa_type": "H-1B",
+  "entries": [
+    {
+      "slug": "specialty-occupation",
+      "category": "eligibility",
+      "title": "Job in a specialty occupation",
+      "text": "The job must be a specialty occupation: one that requires the theoretical and practical application of a body of highly specialized knowledge, with at least a bachelor's degree in a directly related specific specialty (or its equivalent) as the minimum entry requirement.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "degree-or-equivalent",
+      "category": "eligibility",
+      "title": "Degree in the specialty or its equivalent",
+      "text": "You must hold a U.S. bachelor's or higher degree in the specific specialty the job requires, a foreign degree equivalent to it, or the equivalent combination of education, training and experience.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "us-employer-petition",
+      "category": "eligibility",
+      "title": "A U.S. employer files a petition for you",
+      "text": "You cannot apply for H-1B status on your own. A U.S. employer (or its agent) must file Form I-129, Petition for a Nonimmigrant Worker, on your behalf with USCIS.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "certified-lca",
+      "category": "eligibility",
+      "title": "Certified Labor Condition Application",
+      "text": "Before filing the petition, the employer must get a Labor Condition Application (LCA) certified by the U.S. Department of Labor and file it with the I-129.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "required-wage",
+      "category": "eligibility",
+      "title": "Paid at least the required wage",
+      "text": "The employer must pay you at least the higher of the actual wage it pays other workers with similar experience and qualifications, or the prevailing wage for the occupation in the area where you will work.",
+      "source_url": "https://www.dol.gov/agencies/whd/immigration/h1b",
+      "source_title": "H-1B Program - U.S. Department of Labor",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "annual-cap",
+      "category": "eligibility",
+      "title": "Annual cap, unless the employer is exempt",
+      "text": "New H-1B petitions are limited to 65,000 per fiscal year, plus 20,000 more for people with a U.S. master's degree or higher. Jobs at universities, their affiliated nonprofits, nonprofit research organizations and government research organizations are not subject to the cap.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "period-of-stay",
+      "category": "eligibility",
+      "title": "Up to 6 years in total",
+      "text": "You can generally be admitted for up to 3 years at first, with extensions of up to 3 more years, for a maximum of 6 years. Some people with pending green card cases can extend beyond the sixth year.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "form-i-129",
+      "category": "document",
+      "title": "Form I-129, Petition for a Nonimmigrant Worker",
+      "text": "The petition your employer files with USCIS. Part 6 of the form is required for H-1B petitions, and the employer pays the filing fees.",
+      "purpose": "The employer's formal request for USCIS to classify you as an H-1B worker.",
+      "source_url": "https://www.uscis.gov/i-129",
+      "source_title": "I-129, Petition for a Nonimmigrant Worker - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "certified-lca-form",
+      "category": "document",
+      "title": "Certified LCA (Form ETA-9035 or 9035E)",
+      "text": "The Labor Condition Application for Nonimmigrant Workers, certified by the Department of Labor, in which the employer attests to the wage it will pay and its working conditions.",
+      "purpose": "Must be certified by the Department of Labor and filed with the I-129 petition.",
+      "source_url": "https://www.dol.gov/agencies/whd/immigration/h1b",
+      "source_title": "H-1B Program - U.S. Department of Labor",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "registration-selection-notice",
+      "category": "document",
+      "title": "Registration selection notice (cap-subject jobs)",
+      "text": "For cap-subject jobs, your employer's H-1B registration for you must be selected before it can file the petition. Selected registrants are notified in their USCIS online account.",
+      "purpose": "A cap-subject petition must be based on a valid, selected registration for the same person and fiscal year.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations-and-fashion-models/h-1b-electronic-registration-process",
+      "source_title": "H-1B Electronic Registration Process - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "degree-evidence",
+      "category": "document",
+      "title": "Degree, transcripts and credential evaluation",
+      "text": "Your diploma and transcripts. A foreign degree may need an evaluation showing it is equivalent to a U.S. degree; experience used as an equivalent needs supporting evidence.",
+      "purpose": "Proves you meet the specialty occupation's degree requirement.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "i-797-approval-notice",
+      "category": "document",
+      "title": "Form I-797 approval notice",
+      "text": "The notice USCIS sends after it approves the I-129 petition. Bring it, or the petition receipt number, to your visa interview.",
+      "purpose": "Shows the consular officer that USCIS approved the petition.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "passport",
+      "category": "document",
+      "title": "Valid passport",
+      "text": "A passport valid for travel to the United States, generally for at least six months beyond your intended stay unless your country has an exemption agreement.",
+      "purpose": "Proves your identity and nationality; your visa is placed in it.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "ds-160-confirmation",
+      "category": "document",
+      "title": "Form DS-160 confirmation page",
+      "text": "The printed confirmation page from your completed Online Nonimmigrant Visa Application (Form DS-160).",
+      "purpose": "Shows the consular officer you have submitted the online visa application.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "photo",
+      "category": "document",
+      "title": "Photo",
+      "text": "You upload a photo while completing the DS-160. If the upload fails, bring one printed photo that meets the Photograph Requirements.",
+      "purpose": "Used for your visa application and the visa itself.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "application-fee-receipt",
+      "category": "document",
+      "title": "Visa application fee receipt",
+      "text": "Receipt for the non-refundable visa application fee, if you must pay it before your interview.",
+      "purpose": "Proves you paid the visa application fee.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "employer-registers",
+      "category": "process_step",
+      "step_order": 1,
+      "title": "Employer submits an H-1B registration (cap-subject jobs)",
+      "text": "For cap-subject jobs, the employer registers you online with USCIS, usually in March, and pays the registration fee. USCIS runs a weighted selection if there are more registrations than visas. Cap-exempt employers skip this step.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/temporary-workers/h-1b-specialty-occupations-and-fashion-models/h-1b-electronic-registration-process",
+      "source_title": "H-1B Electronic Registration Process - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "employer-gets-lca",
+      "category": "process_step",
+      "step_order": 2,
+      "title": "Employer gets the LCA certified",
+      "text": "The employer files a Labor Condition Application with the Department of Labor and waits for it to be certified.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "employer-files-i-129",
+      "category": "process_step",
+      "step_order": 3,
+      "title": "Employer files Form I-129 with USCIS",
+      "text": "The employer files the I-129 petition with the certified LCA. Cap-subject petitions need a start date of October 1 or later and cannot be filed more than 6 months before the start date.",
+      "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
+      "source_title": "H-1B Specialty Occupations - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "petition-approved",
+      "category": "process_step",
+      "step_order": 4,
+      "title": "USCIS approves the petition",
+      "text": "USCIS reviews the petition and, if it approves, sends a Form I-797 approval notice. If you are already in the United States in another status, the petition can ask for a change of status instead of a visa.",
+      "source_url": "https://www.uscis.gov/i-129",
+      "source_title": "I-129, Petition for a Nonimmigrant Worker - USCIS",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "complete-ds-160",
+      "category": "process_step",
+      "step_order": 5,
+      "title": "Complete the DS-160 and schedule your interview",
+      "text": "If you are outside the United States, fill out the Online Nonimmigrant Visa Application (Form DS-160), pay the application fee if required, and book an interview at the U.S. Embassy or Consulate where you live.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "attend-interview",
+      "category": "process_step",
+      "step_order": 6,
+      "title": "Attend your visa interview",
+      "text": "Bring your passport, DS-160 confirmation, photo, fee receipt and I-797 approval notice. A consular officer decides whether to issue the visa; petition approval does not guarantee one.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    },
+    {
+      "slug": "enter-the-us",
+      "category": "process_step",
+      "step_order": 7,
+      "title": "Enter the United States",
+      "text": "Present your passport, visa and approval notice at the port of entry. A CBP officer decides whether to admit you and records your admission (Form I-94).",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/employment/temporary-worker-visas.html",
+      "source_title": "Temporary Worker Visas - Travel.State.Gov",
+      "verified_date": "2026-10-27"
+    }
+  ]
+}
