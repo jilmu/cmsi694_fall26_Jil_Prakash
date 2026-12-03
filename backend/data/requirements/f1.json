@@ -1,0 +1,258 @@
+{
+  "visa_type": "F-1",
+  "entries": [
+    {
+      "slug": "student-visa-required",
+      "category": "eligibility",
+      "title": "A student visa is required to study",
+      "text": "To study at a U.S. university, college, high school, seminary, conservatory or language program you need an F student visa. You cannot study for credit on a visitor (B) visa or the Visa Waiver Program; only short recreational, non-credit courses are allowed as part of a tourist visit.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "sevp-approved-school",
+      "category": "eligibility",
+      "title": "Accepted by an SEVP-approved school",
+      "text": "You must apply to and be accepted by a school approved by the Student and Exchange Visitor Program (SEVP). Only SEVP-certified schools can enroll F students.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "registered-in-sevis",
+      "category": "eligibility",
+      "title": "Registered in SEVIS with a Form I-20",
+      "text": "Once accepted, your school registers you in the Student and Exchange Visitor Information System (SEVIS) and issues you a Form I-20. You can apply for the visa only after you receive the I-20 and are registered in SEVIS.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "sevis-fee-paid",
+      "category": "eligibility",
+      "title": "SEVIS I-901 fee paid",
+      "text": "All nonimmigrant students must pay the I-901 SEVIS fee. For F students the fee is $350. It is separate from the visa application fee.",
+      "source_url": "https://www.ice.gov/sevis/i901",
+      "source_title": "I-901 SEVIS Fee - ICE",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "academic-preparation",
+      "category": "eligibility",
+      "title": "Academic preparation",
+      "text": "The consular officer may ask you to show you are academically prepared for your program, for example with transcripts, diplomas, degrees or certificates, and any standardized test scores your U.S. school requires.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "intent-to-depart",
+      "category": "eligibility",
+      "title": "Intent to leave after your studies",
+      "text": "You may need to show that you intend to depart the United States when your course of study is complete. F students must leave within 60 days after the program end date on the Form I-20, including any authorized practical training.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "ability-to-pay",
+      "category": "eligibility",
+      "title": "Able to pay all costs",
+      "text": "You may need to show how you will pay all of your educational, living and travel costs while in the United States.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "passport",
+      "category": "document",
+      "title": "Valid passport",
+      "text": "A passport valid for travel to the United States and valid for at least six months beyond your period of stay, unless your country has an exemption agreement. Each person who needs a visa submits a separate application.",
+      "purpose": "Proves your identity and nationality; your visa is placed in it.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "ds-160-confirmation",
+      "category": "document",
+      "title": "Form DS-160 confirmation page",
+      "text": "The printed confirmation page from your completed Online Nonimmigrant Visa Application (Form DS-160).",
+      "purpose": "Shows the consular officer you have submitted the online visa application.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "application-fee-receipt",
+      "category": "document",
+      "title": "Visa application fee receipt",
+      "text": "Receipt for the non-refundable visa application fee ($185), if you are required to pay it before your interview.",
+      "purpose": "Proves you paid the visa application fee.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "photo",
+      "category": "document",
+      "title": "Photo",
+      "text": "You upload a photo while completing the DS-160. If the upload fails, bring one printed photo that meets the Photograph Requirements.",
+      "purpose": "Used for your visa application and the visa itself.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "form-i-20",
+      "category": "document",
+      "title": "Form I-20",
+      "text": "Certificate of Eligibility for Nonimmigrant (F-1) Student Status. Your school sends it after entering your information in SEVIS, and both you and your school official must sign it.",
+      "purpose": "Required to pay the I-901 fee, to present at your visa interview, and to show when you enter the United States.",
+      "source_url": "https://studyinthestates.dhs.gov/students/prepare/students-and-the-form-i-20",
+      "source_title": "Students and the Form I-20 - Study in the States",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "sevis-fee-receipt",
+      "category": "document",
+      "title": "I-901 SEVIS fee payment confirmation",
+      "text": "Proof that you paid the I-901 SEVIS fee. A payment confirmation can be printed from the fee payment website at any time.",
+      "purpose": "You can apply for a visa after being accepted by an SEVP-certified school and getting a receipt for the I-901 fee.",
+      "source_url": "https://studyinthestates.dhs.gov/students/travel/applying-for-a-visa-to-travel-to-the-united-states",
+      "source_title": "Applying for a Visa to Travel to the United States - Study in the States",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "academic-records",
+      "category": "document",
+      "title": "Transcripts, diplomas and certificates",
+      "text": "Transcripts, diplomas, degrees or certificates from schools you attended. The consular officer may request these.",
+      "purpose": "Evidence of your academic preparation.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "test-scores",
+      "category": "document",
+      "title": "Standardized test scores",
+      "text": "Standardized test scores required by your U.S. school. The consular officer may request these.",
+      "purpose": "Evidence of your academic preparation.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "intent-to-depart-evidence",
+      "category": "document",
+      "title": "Evidence of intent to depart",
+      "text": "Evidence that you intend to leave the United States when your course of study is complete. The consular officer may request this.",
+      "purpose": "Shows you plan to return home after your studies.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "financial-evidence",
+      "category": "document",
+      "title": "Evidence of financial support",
+      "text": "Evidence of how you will pay all educational, living and travel costs. The consular officer may request this.",
+      "purpose": "Shows you can support yourself during your studies.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "apply-to-sevp-school",
+      "category": "process_step",
+      "step_order": 1,
+      "title": "Apply to an SEVP-approved school",
+      "text": "Apply to a school approved by SEVP. You can search for SEVP-certified schools on the DHS Study in the States website.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "receive-form-i-20",
+      "category": "process_step",
+      "step_order": 2,
+      "title": "Receive your Form I-20",
+      "text": "If the school accepts you, it registers you in SEVIS and issues a Form I-20. Sign it together with your school official.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "pay-sevis-fee",
+      "category": "process_step",
+      "step_order": 3,
+      "title": "Pay the I-901 SEVIS fee",
+      "text": "Pay the $350 I-901 SEVIS fee online at fmjfee.com using information from your Form I-20, and keep the payment confirmation.",
+      "source_url": "https://www.ice.gov/sevis/i901",
+      "source_title": "I-901 SEVIS Fee - ICE",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "complete-ds-160",
+      "category": "process_step",
+      "step_order": 4,
+      "title": "Complete the DS-160 online application",
+      "text": "Fill out the Online Nonimmigrant Visa Application (Form DS-160), upload your photo, and print the confirmation page. The order of the remaining steps can vary by U.S. Embassy or Consulate, so check its website.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "schedule-interview",
+      "category": "process_step",
+      "step_order": 5,
+      "title": "Schedule your visa interview",
+      "text": "Book an interview at the U.S. Embassy or Consulate in the country where you live. Wait times vary, so apply early. Visas for new students can be issued up to 365 days before the program start date.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "pay-application-fee",
+      "category": "process_step",
+      "step_order": 6,
+      "title": "Pay the visa application fee",
+      "text": "Pay the non-refundable $185 visa application fee if your embassy requires payment before the interview. A visa issuance fee may also apply after approval, depending on your nationality.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "gather-documents",
+      "category": "process_step",
+      "step_order": 7,
+      "title": "Gather your documents",
+      "text": "Prepare your passport, DS-160 confirmation page, fee receipt, photo and Form I-20, plus any additional evidence the officer may request (academic records, test scores, intent to depart, and how you will pay your costs).",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "attend-interview",
+      "category": "process_step",
+      "step_order": 8,
+      "title": "Attend your visa interview",
+      "text": "A consular officer interviews you to decide whether you qualify. Digital fingerprints are usually taken at the interview. Some applications need further administrative processing. There is no guarantee a visa will be issued, so do not buy tickets until you have it.",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    },
+    {
+      "slug": "enter-the-us",
+      "category": "process_step",
+      "step_order": 9,
+      "title": "Enter the United States",
+      "text": "New students may not enter more than 30 days before the program start date. Present your passport, visa and Form I-20 at the port of entry; a CBP officer decides whether to admit you and records your admission (Form I-94).",
+      "source_url": "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+      "source_title": "Student Visa - Travel.State.Gov",
+      "verified_date": "2026-10-12"
+    }
+  ]
+}

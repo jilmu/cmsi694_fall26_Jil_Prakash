@@ -1,0 +1,108 @@
+# VisaPath, the whole app locally:   docker compose up --build
+#   frontend http://localhost:3000   API http://localhost:8000   (needs ANTHROPIC_API_KEY in .env)
+# The Sprint 0 scraping stack (Redis + Celery) is optional:   docker compose --profile scrapers up
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: visapath_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-visapath}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-visapath_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-visapath}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-visapath} -d ${POSTGRES_DB:-visapath}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: visapath_backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-visapath}:${POSTGRES_PASSWORD:-visapath_secret}@postgres:5432/${POSTGRES_DB:-visapath}
+      REDIS_URL: ""
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Baked into the browser bundle: the address the *browser* uses to reach the API.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: visapath_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # --- Sprint 0 scraping stack (optional) ------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: visapath_redis
+    profiles: ["scrapers"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  celery-worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.scrapers
+    container_name: visapath_celery_worker
+    profiles: ["scrapers"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-visapath}:${POSTGRES_PASSWORD:-visapath_secret}@postgres:5432/${POSTGRES_DB:-visapath}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A tasks.celery_app.celery_app worker --loglevel=info --concurrency=4
+    restart: unless-stopped
+
+  celery-beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.scrapers
+    container_name: visapath_celery_beat
+    profiles: ["scrapers"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-visapath}:${POSTGRES_PASSWORD:-visapath_secret}@postgres:5432/${POSTGRES_DB:-visapath}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: celery -A tasks.celery_app.celery_app beat --loglevel=info --scheduler redbeat.RedBeatScheduler
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
