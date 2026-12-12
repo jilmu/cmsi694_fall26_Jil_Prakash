@@ -82,6 +82,11 @@ def resolve_all(mentions: Iterable[str]) -> tuple[list[str], list[str]]:
     return found, unknown
 
 
+# Catalog entries that answer common follow-ups about a matched visa ("can I work after I
+# graduate?" on an F-1 is OPT; "can my wife work?" on an H-1B is H-4).
+RELATED = {"F-1": ("OPT", "STEM-OPT", "F-2"), "H-1B": ("H-4",)}
+
+
 def resolve_question(mentions: Iterable[str]) -> list[str]:
     """Codes a question is about. A broad name ("green card", "L1") is dropped when the
     question also names one of its members ("the EB-3 green card" -> just EB-3); otherwise

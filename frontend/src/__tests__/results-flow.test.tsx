@@ -208,3 +208,22 @@ describe("loading and API errors", () => {
     expect(within(alert).getByRole("link", { name: /Back to the form/ })).toHaveAttribute("href", "/intake");
   });
 });
+
+describe("checklist progress (post-Sprint 5)", () => {
+  it("ticks documents and steps off and remembers them in this browser", async () => {
+    localStorage.clear();
+    installFakeBackend();
+    const profileId = await fillAndSubmit({ intent: "work" });
+    openResults(profileId);
+    await screen.findByTestId("match-banner");
+    const progress = screen.getByTestId("progress");
+    expect(progress).toHaveTextContent(/^0 of \d+ documents and steps done$/);
+    const boxes = screen.getAllByRole("checkbox");
+    await userEvent.setup().click(boxes[0]);
+    expect(boxes[0]).toHaveAttribute("aria-checked", "true");
+    expect(progress).toHaveTextContent(/^1 of/);
+    expect(JSON.parse(localStorage.getItem("visapath-checklist-H-1B") ?? "[]")).toHaveLength(1);
+    // Eligibility items aren't tasks, so they have no checkbox.
+    expect(within(screen.getByRole("region", { name: "Eligibility" })).queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+});

@@ -125,3 +125,21 @@
   animation: cursor-blink 1s step-end infinite;
   @apply text-brand-500;
 }
+
+/* Printing a checklist: just the content, no site chrome, links shown as text. */
+@media print {
+  body > header,
+  header.sticky,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.7em;
+    color: #64748b;
+    word-break: break-all;
+  }
+}

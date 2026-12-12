@@ -92,6 +92,34 @@ class AssistantReply(BaseModel):
     state: AssistantState
 
 
+FEEDBACK_COMMENT_MAX_LEN = 500
+
+
+class FeedbackRequest(BaseModel):
+    """Thumbs up/down on one assistant reply (post-Sprint 5), to find wrong answers fast."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session_id: uuid.UUID
+    request_id: uuid.UUID
+    helpful: bool
+    comment: Optional[str] = None
+
+    @field_validator("comment")
+    @classmethod
+    def valid_comment(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = " ".join(v.split())
+        if len(v) > FEEDBACK_COMMENT_MAX_LEN:
+            raise ValueError(f"Comment must be at most {FEEDBACK_COMMENT_MAX_LEN} characters")
+        return v or None
+
+
+class FeedbackOut(BaseModel):
+    recorded: bool = True
+
+
 class HistoryMessage(BaseModel):
     role: str
     content: str

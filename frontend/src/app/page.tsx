@@ -9,6 +9,7 @@ import {
   BookOpen,
   Briefcase,
   ClipboardList,
+  Library,
   Link2,
   MessageSquare,
   Search,
@@ -101,7 +102,7 @@ export default function HomePage() {
 
       <section className="max-w-5xl mx-auto px-4 py-14 w-full">
         <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-8 text-center">What are you planning?</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {PATHS.map((p) => (
             <button
               key={p.visa}
@@ -121,6 +122,22 @@ export default function HomePage() {
               </div>
             </button>
           ))}
+          <Link
+            href="/visas"
+            className="text-left rounded-2xl border-2 border-slate-200 bg-white p-6 transition-all hover:border-brand-300 hover:shadow-md"
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center">
+                <Library className="w-5 h-5 text-brand-600" />
+              </div>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">35 visas</span>
+            </div>
+            <h3 className="font-semibold text-slate-900 mb-1">Something else</h3>
+            <p className="text-sm text-slate-600">Family, exchange, investors, visiting, green cards: browse every common U.S. visa.</p>
+            <div className="flex items-center gap-1 mt-4 text-sm font-medium text-brand-600">
+              Browse all visas <ArrowRight className="w-3.5 h-3.5" />
+            </div>
+          </Link>
         </div>
       </section>
 

@@ -2,21 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  BadgeCheck,
-  ClipboardList,
-  Compass,
-  ExternalLink,
-  Loader2,
-  RotateCcw,
-  Send,
-  ShieldAlert,
-  ShieldCheck,
-} from "lucide-react";
+import { AlertTriangle, Briefcase, ClipboardList, Compass, GraduationCap, Loader2, RotateCcw, Send } from "lucide-react";
 import Disclaimer from "@/components/results/Disclaimer";
-import { formatDate } from "@/lib/requirements";
+import AssistantMessage from "@/components/assistant/AssistantMessage";
 import {
   AssistantError,
   EMPTY_STATE,
@@ -24,6 +12,7 @@ import {
   getSessionHistory,
   loadSessionId,
   saveSessionId,
+  quickReplies,
   sendAssistantMessage,
   type AssistantReply,
   type AssistantState,
@@ -33,10 +22,11 @@ type Message =
   | { role: "user"; text: string }
   | { role: "assistant"; reply: AssistantReply };
 
-const SUGGESTIONS = [
-  "I'm from India and got into Arizona State for a master's in data science.",
-  "I'm a Brazilian software engineer and Google just offered me a job in California.",
-  "I want to work in the US but I don't have a job offer yet.",
+const STARTERS = [
+  { icon: GraduationCap, label: "Study", text: "I'm from India and got into Arizona State for a master's in data science." },
+  { icon: Briefcase, label: "Work", text: "I'm a Brazilian software engineer and Google just offered me a job in California." },
+  { icon: Compass, label: "Other visas", text: "I'm a Canadian nurse with a U.S. job offer, but they can't sponsor an H-1B." },
+  { icon: Compass, label: "Not sure yet", text: "I want to work in the US but I don't have a job offer yet." },
 ];
 
 export default function AssistantChat({ initialMessage }: { initialMessage?: string }) {
@@ -117,6 +107,10 @@ export default function AssistantChat({ initialMessage }: { initialMessage?: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialMessage]);
 
+  const last = messages[messages.length - 1];
+  const alreadyAsked = new Set(messages.flatMap((m) => (m.role === "user" ? [m.text] : [])));
+  const chips = last?.role === "assistant" ? quickReplies(last.reply).filter((q) => !alreadyAsked.has(q)) : [];
+
   function startOver() {
     setMessages([]);
     setState(EMPTY_STATE);
@@ -158,16 +152,20 @@ export default function AssistantChat({ initialMessage }: { initialMessage?: str
         )}
 
         {messages.length === 0 && !sending && !restoring && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
-            <p className="text-sm font-medium text-slate-900 mb-3">Try something like:</p>
-            <div className="flex flex-col gap-2">
-              {SUGGESTIONS.map((s) => (
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-semibold text-slate-900">Tell me where you&apos;re from and what you want to do in the U.S.</p>
+            <p className="mt-1 text-sm text-slate-600">I&apos;ll match you to a visa, show its official checklist, and answer follow-up questions. Or tap an example:</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {STARTERS.map((s) => (
                 <button
-                  key={s}
-                  onClick={() => send(s)}
-                  className="text-left rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:border-brand-300 hover:bg-brand-50"
+                  key={s.text}
+                  onClick={() => send(s.text)}
+                  className="group flex flex-col gap-1 rounded-xl border border-slate-200 p-3 text-left text-sm text-slate-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
                 >
-                  {s}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-600">
+                    <s.icon className="w-3.5 h-3.5" /> {s.label}
+                  </span>
+                  {s.text}
                 </button>
               ))}
             </div>
@@ -177,7 +175,7 @@ export default function AssistantChat({ initialMessage }: { initialMessage?: str
         {messages.map((m, i) =>
           m.role === "user" ? (
             <div key={i} className="flex justify-end">
-              <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-brand-600 px-4 py-2.5 text-sm text-white whitespace-pre-wrap break-words" data-testid="user-message">
+              <p className="max-w-[85%] rounded-2xl rounded-tr-sm bg-brand-600 px-4 py-2.5 text-sm text-white shadow-sm whitespace-pre-wrap break-words" data-testid="user-message">
                 {m.text}
               </p>
             </div>
@@ -186,9 +184,23 @@ export default function AssistantChat({ initialMessage }: { initialMessage?: str
           )
         )}
 
+        {!sending && chips.length > 0 && (
+          <div className="flex flex-wrap gap-2 sm:pl-9" data-testid="quick-replies" aria-label="Suggested replies">
+            {chips.map((q) => (
+              <button
+                key={q}
+                onClick={() => send(q)}
+                className="rounded-full border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 shadow-sm transition-colors hover:bg-brand-50"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+
         {sending && (
-          <div role="status" className="flex items-center gap-2 text-sm text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin" /> Thinking…
+          <div role="status" className="flex items-center gap-2 text-sm text-slate-500 sm:pl-9">
+            <Loader2 className="w-4 h-4 animate-spin" /> Checking the official sources…
           </div>
         )}
 
@@ -250,95 +262,6 @@ export default function AssistantChat({ initialMessage }: { initialMessage?: str
       </form>
 
       <Disclaimer />
-    </div>
-  );
-}
-
-const VERIFICATION_LABELS: Record<string, string> = {
-  verified: "Checked against the sources",
-  regenerated: "Rewritten after a fact-check, then checked against the sources",
-  quoted: "Quoted directly from the sources",
-};
-
-function AssistantMessage({ reply }: { reply: AssistantReply }) {
-  const declined = reply.kind === "declined";
-  const unverified = reply.kind === "unverified";
-  return (
-    <div className="flex" data-testid="assistant-message" data-kind={reply.kind}>
-      <div
-        className={`max-w-[92%] rounded-2xl rounded-bl-sm border px-4 py-3 text-sm ${
-          declined || unverified ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-white"
-        }`}
-      >
-        {unverified && (
-          <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-            <ShieldAlert className="w-3.5 h-3.5" /> Couldn&apos;t verify an answer
-          </p>
-        )}
-        {declined && (
-          <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-amber-800">
-            <ShieldAlert className="w-3.5 h-3.5" /> Outside what I can help with
-          </p>
-        )}
-        <p className="whitespace-pre-wrap text-slate-800">{reply.reply}</p>
-
-        {reply.match?.visa_type && (
-          <Link
-            href={`/results/${reply.match.profile_id}`}
-            className="mt-3 flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 font-medium text-green-800 hover:bg-green-100"
-          >
-            <BadgeCheck className="w-5 h-5 flex-none" />
-            <span className="flex-1">Your match: {reply.match.visa_type}. See the full checklist</span>
-            <ArrowRight className="w-4 h-4 flex-none" />
-          </Link>
-        )}
-
-        {(reply.suggestions?.length ?? 0) > 0 && (
-          <Link
-            href="/visas"
-            data-testid="all-visas-link"
-            className="mt-3 inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700"
-          >
-            <Compass className="w-4 h-4" /> See every U.S. visa
-          </Link>
-        )}
-
-        {reply.kind === "use_form" && (
-          <Link href="/intake" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700">
-            <ClipboardList className="w-4 h-4" /> Go to the step-by-step form
-          </Link>
-        )}
-
-        {reply.verification && VERIFICATION_LABELS[reply.verification.status] && (
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-green-700" data-testid="verification">
-            <ShieldCheck className="w-3.5 h-3.5" /> {VERIFICATION_LABELS[reply.verification.status]}
-          </p>
-        )}
-
-        {reply.citations.length > 0 && (
-          <div className="mt-3 border-t border-slate-100 pt-2">
-            <p className="text-xs font-semibold text-slate-500 mb-1">{unverified ? "Official pages to check" : "Sources"}</p>
-            <ol className="space-y-1" data-testid="citations">
-              {reply.citations.map((c, i) => (
-                <li key={`${c.source_url}-${i}`} className="text-xs text-slate-500">
-                  <a
-                    href={c.source_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-start gap-1 text-brand-600 hover:text-brand-700 break-words"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 flex-none mt-px" />
-                    <span>
-                      {c.title} ({c.source_title})
-                    </span>
-                  </a>
-                  <span className="ml-1">· Last verified {formatDate(c.verified_date)}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

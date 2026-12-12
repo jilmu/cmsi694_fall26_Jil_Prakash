@@ -57,6 +57,14 @@ CATEGORY_NAMES = {"eligibility": "eligibility requirement", "document": "require
 def chunk_text(visa_type: str, category: str, title: str, text: str, purpose: Optional[str]) -> str:
     """The text that gets embedded for one requirement entry."""
     parts = [f"{visa_type} visa {CATEGORY_NAMES.get(category, category)}: {title}.", text]
+    if category == "catalog":
+        # The full name ("OPT: Optional Practical Training for F-1 students") tells the model
+        # what a bare code means; "can I work after I graduate?" didn't find OPT without it.
+        from services.catalog import get
+
+        entry = get(visa_type)
+        if entry:
+            parts.insert(0, f"{entry.name}.")
     if purpose:
         parts.append(f"Why it's needed: {purpose}")
     return " ".join(parts)

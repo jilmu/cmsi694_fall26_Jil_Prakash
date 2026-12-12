@@ -121,3 +121,76 @@ export function saveSessionId(id: string | null): void {
     // storage unavailable (private mode): the conversation just won't survive a reload
   }
 }
+
+/** Thumbs up/down on one reply. Never throws: feedback must not get in the way. */
+export async function sendFeedback(
+  sessionId: string,
+  requestId: string,
+  helpful: boolean,
+  comment?: string
+): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/api/assistant/feedback`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, request_id: requestId, helpful, comment: comment || null }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export interface SourceGroup {
+  source_url: string;
+  source_title: string;
+  verified_date: string;
+  sections: string[];
+}
+
+/** Citations grouped by page, in first-cited order: one link per official page, with the
+ *  sections of it that the answer used. Keeps the oldest verified date of the page. */
+export function groupCitations(citations: Citation[]): SourceGroup[] {
+  const groups = new Map<string, SourceGroup>();
+  for (const c of citations) {
+    const g = groups.get(c.source_url);
+    if (!g) {
+      groups.set(c.source_url, { source_url: c.source_url, source_title: c.source_title, verified_date: c.verified_date, sections: [c.title] });
+    } else {
+      if (!g.sections.includes(c.title)) g.sections.push(c.title);
+      if (c.verified_date < g.verified_date) g.verified_date = c.verified_date;
+    }
+  }
+  return Array.from(groups.values());
+}
+
+// One-tap answers to the assistant's clarifying questions (fields with fixed choices).
+const ANSWERS: Record<string, string[]> = {
+  intent: ["I want to study", "I want to work"],
+  current_status: [
+    "I'm in my home country",
+    "I'm in the U.S. on a student visa",
+    "I'm in the U.S. on a work visa",
+    "I'm in the U.S. on a visitor visa",
+  ],
+  offer_status: ["I have a job offer", "I'm interviewing", "I don't have a job offer yet"],
+  h1b_sponsor: ["Yes, they will sponsor an H-1B", "No, they can't sponsor an H-1B", "I'm not sure"],
+};
+
+const FOLLOW_UPS: Record<string, string[]> = {
+  "F-1": ["What documents do I need?", "How much is the SEVIS fee?", "Can I work after I graduate?"],
+  "H-1B": ["What documents do I need?", "How long can I stay on an H-1B?", "Can my spouse work?"],
+};
+
+const OTHER_VISAS = "What other visas could fit me?";
+
+/** Suggested next messages after `reply`: answers when it asked a fixed-choice question,
+ *  else follow-up questions about the matched visa. */
+export function quickReplies(reply: AssistantReply): string[] {
+  if (reply.kind === "declined" || reply.kind === "use_form") return [];
+  if (reply.asked) return ANSWERS[reply.asked.field] ?? [];
+  const visa = reply.state.visa_type;
+  if (!visa) return [];
+  const followUps = FOLLOW_UPS[visa] ?? [];
+  return reply.kind === "suggestions" ? followUps.slice(0, 2) : [...followUps, OTHER_VISAS];
+}

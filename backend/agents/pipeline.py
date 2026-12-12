@@ -103,6 +103,7 @@ class PipelineState(TypedDict, total=False):
     mentioned: tuple[str, ...]
     alternatives: bool
     best: bool
+    related: tuple[str, ...]
 
 
 # ---------------------------------------------------------------------------
@@ -470,7 +471,11 @@ async def match_node(state: PipelineState, deps: Deps, tracer: Tracer, info: dic
     if question and target:
         convo.pending_question = None
         info["answering_for"] = target if isinstance(target, str) else ", ".join(target)
-        return {"convo": convo, "turn": turn, "question": question, "target_visa": target, "attempts": 0, "feedback": "", "next": "retrieve"}
+        # A question that names no visa is about the matched one: also search its related entries.
+        named = catalog.resolve_question([*guardrails.visa_mentions(question), *mentioned])
+        related = catalog.RELATED.get(target, ()) if isinstance(target, str) and set(named) <= {target} else ()
+        return {"convo": convo, "turn": turn, "question": question, "target_visa": target, "related": related,
+                "attempts": 0, "feedback": "", "next": "retrieve"}
 
     if not turn.parts:
         turn.kind = ReplyKind.clarify
@@ -485,7 +490,8 @@ async def match_node(state: PipelineState, deps: Deps, tracer: Tracer, info: dic
 
 @node("retrieve", on_error=lambda s, e: _sources_only(s, "search unavailable"))
 async def retrieve_node(state: PipelineState, deps: Deps, tracer: Tracer, info: dict) -> dict:
-    retrieval = await retrieve(state["question"], state["target_visa"], embedder=deps.embedder, store=deps.store)
+    retrieval = await retrieve(state["question"], state["target_visa"], embedder=deps.embedder, store=deps.store,
+                               related=state.get("related", ()))
     info.update(
         visa=retrieval.visa_type, question=tracer.scrub(retrieval.question), best_score=round(retrieval.best_score, 3),
         chunks=[{"slug": c.slug, "score": round(c.score, 3)} for c in retrieval.chunks],

@@ -7,11 +7,11 @@ import { MessageSquare, Globe, ClipboardList, Info, Library } from "lucide-react
 // /explore and /profile are Sprint 0 scaffold pages backed by routes that are now off
 // (settings.enable_legacy_routes), so they're no longer linked.
 const NAV_ITEMS = [
-  { href: "/", label: "Home", icon: Globe },
-  { href: "/intake", label: "Get Started", icon: ClipboardList },
-  { href: "/chat", label: "Assistant", icon: MessageSquare },
-  { href: "/visas", label: "All Visas", icon: Library },
-  { href: "/about", label: "About", icon: Info },
+  { href: "/", label: "Home", short: "Home", icon: Globe },
+  { href: "/intake", label: "Get Started", short: "Form", icon: ClipboardList },
+  { href: "/chat", label: "Assistant", short: "Assistant", icon: MessageSquare },
+  { href: "/visas", label: "All Visas", short: "Visas", icon: Library },
+  { href: "/about", label: "About", short: "About", icon: Info },
 ];
 
 export default function Navigation() {
@@ -32,7 +32,7 @@ export default function Navigation() {
           </Link>
 
           {/* Nav links */}
-          <nav className="flex items-center gap-1">
+          <nav className="flex items-center gap-0.5 sm:gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.href === "/"
@@ -44,13 +44,15 @@ export default function Navigation() {
                   key={item.href}
                   href={item.href}
                   aria-label={item.label}
-                  className={`flex items-center gap-2 px-2.5 md:px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex flex-col md:flex-row items-center gap-0.5 md:gap-2 px-2 md:px-4 py-1.5 md:py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-brand-50 text-brand-700"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
                   <item.icon className="w-4 h-4" />
+                  <span className="md:hidden text-[10px] leading-none">{item.short}</span>
                   <span className="hidden md:inline">{item.label}</span>
                 </Link>
               );

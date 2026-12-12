@@ -81,3 +81,11 @@ User testing showed two gaps: "I have a job offer but they cannot sponsor H-1B" 
 - "Just give me the best one" gets a single visa to start with (the top suggestion), its condition, its official page, and a note that U.S. officials decide eligibility.
 - A question that names a visa only to rule it out ("which visa other than the H-1B is best?") isn't searched as a question about that visa.
 - Questions about any catalog visa are answered from its official page with the usual compose → verify loop. For a catalog visa every relevant chunk is passed on (its entry is small); a broad name like "green card" is dropped when the question names a member ("the EB-3 green card").
+
+## Easier to use and to check (added 2026-12-11)
+
+- **Related entries.** A question that names no other visa is about the matched one, and also searches its closely related catalog entries (`services/catalog.RELATED`: F-1 → OPT, STEM-OPT, F-2; H-1B → H-4). Up to 2 of the 6 places go to related chunks that clear the usual relevance cutoff, so "Can I work after I graduate?" on an F-1 finds OPT and "Can my wife work?" on an H-1B finds the H-4 rules. Catalog chunks are embedded with the visa's full name ("OPT: Optional Practical Training…"), which is what lets a plain question match a bare code.
+- **One-tap replies** (frontend `quickReplies`): a clarifying question with fixed choices (status, study or work, job offer, sponsorship) shows its answers as buttons; after a match, common follow-up questions for that visa plus "What other visas could fit me?". Buttons only send ordinary messages, so the pipeline treats them like typed text. Questions already asked aren't offered again.
+- **Sources grouped by page**: one link per official page with the sections the answer used under it; more than three pages collapse behind "Show N more sources".
+- **Answer feedback**: "Was this helpful?" under each answer posts to `POST /api/assistant/feedback` (`session_id`, `request_id`, `helpful`, optional comment of at most 500 characters). It is stored as a trace event (stage `feedback`, status `helpful` / `not_helpful`) with emails and phone numbers scrubbed, so `GET /api/admin/traces?status=not_helpful` lists the answers people flagged. Unknown replies get a 404.
+

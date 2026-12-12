@@ -135,3 +135,33 @@ def test_cli_exits_nonzero_on_failure(tmp_path):
         cwd=backend, capture_output=True, text=True,
     )
     assert res.returncode == 1 and "FAIL" in res.stdout
+
+
+def test_stale_entries_are_warned_about_and_fail_only_when_strict(tmp_path, capsys):
+    from datetime import date, timedelta
+
+    write_complete(tmp_path)
+    later = date.today() + timedelta(days=400)  # every entry is now over 180 days old
+    assert main([], data_dir=tmp_path, today=later) == 0
+    out = capsys.readouterr().out
+    assert "WARNING" in out and "not re-checked in over 180 days" in out and "visas.json [TN]" in out
+    assert main(["--strict-freshness"], data_dir=tmp_path, today=later) == 1
+    assert "stale:" in capsys.readouterr().out
+
+
+def test_fresh_entries_give_no_warning(tmp_path, capsys):
+    write_complete(tmp_path)
+    assert main([], data_dir=tmp_path) == 0
+    assert "WARNING" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("status,final,expected", [
+    (200, "https://www.uscis.gov/a", "ok"), (200, "https://www.uscis.gov/b", "moved"), (404, "https://www.uscis.gov/a", "broken"),
+    (403, "https://travel.state.gov/a", "blocked"), (429, "https://www.uscis.gov/a", "blocked"),
+])
+def test_link_check_classifies_responses(status, final, expected):
+    from scripts.check_links import classify, cited_urls
+
+    url = final if expected == "blocked" else "https://www.uscis.gov/a"
+    assert classify(status, final, url) == expected
+    assert len(cited_urls()) >= 30

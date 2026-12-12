@@ -45,3 +45,13 @@ Fixed along the way:
 - **"Just give me only one but best"** (user testing, after the list of alternatives) was rewritten as "which visa other than the H-1B is best?", searched as an H-1B question and answered "can't find that". It now gets one visa to start with, and suggestions are ordered so the top one fits (EB-3 for someone with an offer whose employer won't sponsor an H-1B, not L-1A).
 - **"What does the EB-3 green card require?"** searched all seven green card categories ("green card" matched too) and missed two EB-3 worker groups. A broad name is now dropped when a member is named, and catalog visas pass every relevant chunk.
 - **Comparisons failed verification about 1 time in 2.** The fact-checker couldn't see which visa each source belonged to, so it rejected "the H-1B needs a bachelor's degree" because the H-1B source never says "H-1B". Sources now carry a visa label for both the writer and the fact-checker: 4/4 comparison runs passed first time afterwards.
+
+## Polish pass (2026-12-11)
+
+Full run on 34 questions ([polish.md](polish.md)): **100%** accuracy, answer accuracy, groundedness and citation accuracy; 2 verification retries, 0 unverified fallbacks. Two new cases cover follow-ups answered from a related catalog entry: "Can I work in the U.S. after I graduate?" on an F-1 (OPT) and "Can my wife work in the U.S. while I'm on an H-1B?" (H-4). Before the related-entry search both failed: the first said the sources don't explain post-graduation work, the second was "I can't find that".
+
+Data checks added in the same pass:
+
+- `check_citations` warns about entries not re-verified in over 180 days (`--strict-freshness` makes that a failure).
+- `scripts/check_links.py` requests each of the 40 cited pages once. On the first run 35 loaded, 3 were blocked to automated requests (403 from travel.state.gov and dol.gov; check those in a browser) and 2 had moved to new addresses on the same official sites; their entries now use the new addresses. 0 were broken.
+

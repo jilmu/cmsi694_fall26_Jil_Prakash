@@ -76,6 +76,15 @@ CASES = [
     Case("cat-compare", "catalog", None, "What's the difference between the TN and the H-1B?", "answer",
          [["Canad", "Mexic"], ["specialty occupation", "bachelor"]], {"TN:overview", "TN:requirement-1", "specialty-occupation", "degree-or-equivalent"}),
 
+    # --- Follow-ups answered from a related catalog entry (F-1 -> OPT, H-1B -> H-4) --------
+    Case("rel-f1-work-after", "catalog", "F-1", "Can I work in the U.S. after I graduate?", "answer",
+         [["OPT", "Optional Practical Training"], ["12 months", "I-765", "Employment Authorization"]],
+         {"OPT:overview", "OPT:requirement-1", "OPT:requirement-2", "OPT:requirement-3", "OPT:requirement-4", "OPT:stay",
+          "OPT:who-applies"}),
+    Case("rel-h1b-spouse-work", "catalog", "H-1B", "Can my wife work in the U.S. while I'm on an H-1B?", "answer",
+         [["H-4"], ["I-140", "I-765", "Employment Authorization", "work permit", "certain"]],
+         {"H-4:overview", "H-4:requirement-1", "H-4:who-applies"}),
+
     # --- Alternatives: the user-testing transcript (H-1B not possible) ---------------
     Case("alt-cannot-h1b", "alternatives", "H-1B", "I can't be on an H-1B. What other visas could work for me?", "suggestions",
          [["TN"]], profile={"nationality": "CA", "intent": "work", "job_title": "Registered Nurse", "offer_status": "have_offer"}),

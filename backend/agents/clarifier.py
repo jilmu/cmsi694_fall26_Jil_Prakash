@@ -18,7 +18,7 @@ QUESTIONS = {
     "program": "What program or degree will you be studying?",
     "job_title": "What job will you be doing in the U.S.?",
     "offer_status": "Do you have a job offer from a U.S. employer yet, or are you still looking or interviewing?",
-    "current_status": "Where are you right now: in your home country, or abroad on a student, work or visitor visa?",
+    "current_status": "Where are you right now: in your home country, or already in the U.S. on a student, work or visitor visa?",
 }
 
 LABELS = {

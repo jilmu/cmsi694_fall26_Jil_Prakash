@@ -15,7 +15,16 @@ from agents.vector_store import PgVectorStore, VectorStore
 from config import settings
 from database.connection import get_session
 from database.models import TraceEvent
-from schemas.assistant import AssistantReply, AssistantRequest, AssistantState, ReplyKind, SessionOut
+from agents.tracing import Tracer
+from schemas.assistant import (
+    AssistantReply,
+    AssistantRequest,
+    AssistantState,
+    FeedbackOut,
+    FeedbackRequest,
+    ReplyKind,
+    SessionOut,
+)
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 admin_router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -65,6 +74,25 @@ async def session_history(session_id: uuid.UUID, session: AsyncSession = Depends
     if found is None:
         raise HTTPException(status_code=404, detail="Conversation not found")
     return found
+
+
+@router.post("/feedback", response_model=FeedbackOut)
+async def feedback(payload: FeedbackRequest, session: AsyncSession = Depends(get_session)) -> FeedbackOut:
+    """Record whether a reply helped. Stored as a trace event on that request (stage "feedback"),
+    so GET /api/admin/traces?status=not_helpful lists the answers people flagged."""
+    known = (await session.execute(
+        select(TraceEvent.id).where(TraceEvent.session_id == payload.session_id,
+                                    TraceEvent.request_id == payload.request_id).limit(1)
+    )).first()
+    if known is None:
+        raise HTTPException(status_code=404, detail="Reply not found")
+    tracer = Tracer(session_id=payload.session_id, request_id=payload.request_id)
+    # Comments are free text: keep them scrubbed of emails and phone numbers, like other traces.
+    tracer.record("feedback", "helpful" if payload.helpful else "not_helpful", comment=tracer.scrub(payload.comment))
+    tracer.events[0].seq = 1000  # after the request's own stages
+    session.add(tracer.events[0])
+    await session.flush()
+    return FeedbackOut()
 
 
 def require_admin(x_admin_token: Optional[str] = Header(default=None)) -> None:

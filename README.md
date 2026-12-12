@@ -105,18 +105,21 @@ cd backend && python -m scripts.load_requirements && python -m scripts.embed_req
 
 # Run every test (citation check + backend + frontend flow tests)
 make test
+
+# Data upkeep: flag stale entries, and check every cited page still loads (not run in CI)
+cd backend && python -m scripts.check_citations --strict-freshness && python -m scripts.check_links
 ```
 
 ### Deployment and final docs (Sprint 5)
 
 - [Deployment guide](docs/deployment.md): Render Blueprint ([`render.yaml`](render.yaml)), Docker, smoke test (`python3 scripts/smoke_test.py --api … --web …`)
 - [Pipeline diagram](docs/pipeline.md): the LangGraph graph with each stage's fallback
-- [Evaluation](docs/eval/improvements.md): 26-question accuracy and groundedness report, before and after fixes
+- [Evaluation](docs/eval/improvements.md): accuracy and groundedness reports, before and after fixes (latest: 34 questions, 100%, [polish.md](docs/eval/polish.md))
 - [Demo script](docs/demo-script.md): the final walkthrough
 
 ### AI assistant (Sprint 4)
 
-`/chat`: describe your situation in plain words → clarifying questions → visa match → follow-up questions answered only from cited official sources. See [docs/assistant.md](docs/assistant.md).
+`/chat`: describe your situation in plain words → clarifying questions → visa match → follow-up questions answered only from cited official sources, with one-tap answers and a helpful/not helpful control. See [docs/assistant.md](docs/assistant.md).
 
 `/visas`: every common U.S. visa (work, study, exchange, visit, family, green cards) with who it's for, key requirements and its official page. See [docs/visa-catalog.md](docs/visa-catalog.md).
 

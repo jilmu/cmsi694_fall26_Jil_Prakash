@@ -317,3 +317,29 @@ def test_both_writer_and_fact_checker_see_which_visa_each_source_is_for():
     assert 'visa="H-1B"' in composition._sources_block([chunk])
     assert 'visa="H-1B"' in verification._sources_block([chunk])
     assert '"visa" attribute' in verification.SYSTEM_PROMPT
+
+
+def test_matched_visa_questions_also_search_related_entries_with_reserved_slots():
+    from dataclasses import replace
+
+    from agents.retrieval import retrieve
+    from tests.fakes import HashEmbedder, knowledge_chunks
+
+    chunks = {c.visa_type: c for c in knowledge_chunks()}
+
+    class Store:
+        def __init__(self):
+            self.searched = []
+
+        async def search(self, visa_type, vector, k):
+            self.searched.append(visa_type)
+            if visa_type == "F-1":
+                return [replace(chunks["F-1"], slug=f"f{i}", score=0.70 - i * 0.01) for i in range(8)]
+            if visa_type == "OPT":
+                return [replace(chunks["OPT"], score=0.60)]
+            return []
+
+    store = Store()
+    out = run(retrieve("Can I work after I graduate?", "F-1", embedder=HashEmbedder(), store=store, related=("OPT", "F-2")))
+    assert store.searched == ["F-1", "OPT", "F-2"]
+    assert len(out.chunks) == 6 and [c.visa_type for c in out.chunks].count("OPT") == 1  # kept despite 8 closer F-1 chunks

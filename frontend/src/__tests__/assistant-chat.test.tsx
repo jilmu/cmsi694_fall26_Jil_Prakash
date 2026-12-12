@@ -110,7 +110,7 @@ describe("chat assistant", () => {
     expect(message).toHaveAttribute("data-kind", "suggestions");
     expect(message).toHaveTextContent("Here are other visas you could look into");
     expect(within(message).getByTestId("all-visas-link")).toHaveAttribute("href", "/visas");
-    expect(within(within(message).getByTestId("citations")).getByRole("link", { name: /TN USMCA professionals/ }))
+    expect(within(within(message).getByTestId("citations")).getByRole("link", { name: /TN USMCA Professionals - USCIS/ }))
       .toHaveAttribute("href", "https://www.uscis.gov/tn");
   });
 
@@ -119,7 +119,8 @@ describe("chat assistant", () => {
     render(<AssistantChat />);
     await say("how long can I stay on an H-1B?");
     const message = (await screen.findAllByTestId("assistant-message")).at(-1)!;
-    const link = within(within(message).getByTestId("citations")).getByRole("link", { name: /Up to 6 years in total/ });
+    const link = within(within(message).getByTestId("citations")).getByRole("link", { name: /H-1B Specialty Occupations - USCIS/ });
+    expect(within(message).getByTestId("citation-sections")).toHaveTextContent("Up to 6 years in total");
     expect(link).toHaveAttribute("href", ANSWER.citations[0].source_url);
     expect(link).toHaveAttribute("target", "_blank");
     expect(message).toHaveTextContent("Last verified Oct 27, 2026");
@@ -209,7 +210,7 @@ describe("sessions and verification (Sprint 5)", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
     expect(await getSessionHistory("gone")).toBeNull();
     render(<AssistantChat />);
-    await screen.findByText("Try something like:");
+    await screen.findByText(/Tell me where you're from/);
     expect(sessionStorage.getItem("visapath_assistant_session")).toBeNull();
   });
 
@@ -236,7 +237,7 @@ describe("sessions and verification (Sprint 5)", () => {
     expect(message).toHaveAttribute("data-kind", "unverified");
     expect(within(message).getByText("Couldn't verify an answer")).toBeInTheDocument();
     expect(within(message).getByText("Official pages to check")).toBeInTheDocument();
-    expect(within(message).getByRole("link", { name: /Up to 6 years/ })).toHaveAttribute("href", ANSWER.citations[0].source_url);
+    expect(within(message).getByRole("link", { name: /H-1B Specialty Occupations/ })).toHaveAttribute("href", ANSWER.citations[0].source_url);
     expect(within(message).queryByTestId("verification")).not.toBeInTheDocument();
   });
 });
@@ -249,5 +250,50 @@ describe("restoring when the server is unreachable", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your earlier conversation");
     expect(sessionStorage.getItem("visapath_assistant_session")).toBe("s-7");
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+  });
+});
+
+describe("easier chat (post-Sprint 5)", () => {
+  it("offers one-tap answers to a fixed-choice question and sends the one tapped", async () => {
+    const { bodies } = mockBackend(CLARIFY, MATCHED);
+    render(<AssistantChat />);
+    await say("I want to work in the US");
+    const chips = await screen.findByTestId("quick-replies");
+    await userEvent.setup().click(within(chips).getByRole("button", { name: "I have a job offer" }));
+    await waitFor(() => expect(bodies.at(-1)?.message).toBe("I have a job offer"));
+  });
+
+  it("suggests follow-up questions about the matched visa", async () => {
+    mockBackend(MATCHED);
+    render(<AssistantChat />);
+    await say("I'm a software engineer with an offer");
+    const chips = await screen.findByTestId("quick-replies");
+    expect(within(chips).getByRole("button", { name: "Can my spouse work?" })).toBeInTheDocument();
+    expect(within(chips).getByRole("button", { name: "What other visas could fit me?" })).toBeInTheDocument();
+  });
+
+  it("groups sources by page and hides all but three behind a toggle", async () => {
+    const pages = ["a", "b", "c", "d", "e"].map((p) => ({ title: `Section of ${p}`, source_title: `Page ${p}`, source_url: `https://www.uscis.gov/${p}`, verified_date: "2026-12-11" }));
+    mockBackend(reply({ ...ANSWER, citations: [...pages, { ...pages[0], title: "Another section of a" }] }));
+    render(<AssistantChat />);
+    await say("question");
+    const citations = await screen.findByTestId("citations");
+    expect(within(citations).getAllByRole("link")).toHaveLength(3);
+    expect(within(citations).getAllByTestId("citation-sections")[0]).toHaveTextContent("Section of a · Another section of a");
+    await userEvent.setup().click(screen.getByRole("button", { name: "Show 2 more sources" }));
+    expect(within(screen.getByTestId("citations")).getAllByRole("link")).toHaveLength(5);
+  });
+
+  it("sends not-helpful feedback with an optional comment for that reply", async () => {
+    const { fetchMock } = mockBackend(ANSWER);
+    render(<AssistantChat />);
+    await say("how long can I stay?");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Not helpful" }));
+    await user.type(screen.getByLabelText(/What was wrong or missing/), "Missing the extension rules");
+    await user.click(screen.getByRole("button", { name: "Send feedback" }));
+    expect(await screen.findByText("Thanks for the feedback.")).toBeInTheDocument();
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/api/assistant/feedback"));
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ session_id: "s-1", request_id: "r-1", helpful: false, comment: "Missing the extension rules" });
   });
 });

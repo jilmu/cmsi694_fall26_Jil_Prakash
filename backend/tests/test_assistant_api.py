@@ -115,7 +115,7 @@ def test_question_after_match_gets_grounded_cited_answer(monkeypatch):
         "source_url": "https://www.uscis.gov/working-in-the-united-states/h-1b-specialty-occupations",
         "verified_date": "2026-10-27",
     }]
-    assert store.searches == ["H-1B"]
+    assert store.searches == ["H-1B", "H-4"]  # plus its related catalog entry
     assert "6 years" in llm.calls[2]["user"]
     assert replies[1]["verification"] == {"status": "verified", "detail": None}
 

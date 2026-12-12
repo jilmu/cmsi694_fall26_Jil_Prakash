@@ -339,3 +339,27 @@ def test_old_trace_events_are_pruned():
             return deleted, len(await db.all(TraceEvent))
 
     assert run(go()) == (2, 2)
+
+
+# --- Answer feedback (post-Sprint 5) ---------------------------------------------------
+
+def test_feedback_on_a_reply_is_stored_scrubbed_and_listed_for_admins(monkeypatch):
+    monkeypatch.setattr(assistant_route, "llm_dep", lambda: ScriptedLLM(WORKER))
+    monkeypatch.setattr(settings, "admin_token", "t0ken")
+
+    async def go():
+        overrides = {assistant_route.embedder_dep: lambda: HashEmbedder(), assistant_route.store_dep: lambda: StaticStore()}
+        async with app_client(overrides=overrides) as (client, db):
+            reply = (await client.post("/api/assistant/message", json={"message": "..."})).json()
+            ids = {"session_id": reply["session_id"], "request_id": reply["request_id"]}
+            ok = await client.post("/api/assistant/feedback", json={**ids, "helpful": False, "comment": "Wrong fee, email me at a@b.com"})
+            unknown = await client.post("/api/assistant/feedback", json={**ids, "request_id": str(uuid.uuid4()), "helpful": True})
+            too_long = await client.post("/api/assistant/feedback", json={**ids, "helpful": True, "comment": "x" * 501})
+            flagged = await client.get("/api/admin/traces?status=not_helpful", headers={"X-Admin-Token": "t0ken"})
+            return ok, unknown, too_long, flagged.json()
+
+    ok, unknown, too_long, flagged = run(go())
+    assert ok.status_code == 200 and ok.json() == {"recorded": True}
+    assert unknown.status_code == 404 and too_long.status_code == 422
+    assert len(flagged) == 1 and flagged[0]["stage"] == "feedback"
+    assert flagged[0]["detail"]["comment"] == "Wrong fee, email me at <email>"

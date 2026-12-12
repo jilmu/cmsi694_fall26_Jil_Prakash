@@ -3,10 +3,14 @@
 Usage (from backend/):
     python -m scripts.check_citations          # scan data/requirements/*.json and data/catalog/visas.json
     python -m scripts.check_citations --db     # also scan the visa_requirements table
+    python -m scripts.check_citations --strict-freshness   # also fail on stale entries
 
 Every entry needs an https source_url on a .gov domain, a source_title, and a
 verified_date that is a real date not in the future. Every supported visa type
 (F-1, H-1B) must have exactly one data file. Exits 1 on any problem.
+
+Entries last verified more than STALE_AFTER_DAYS ago are listed as warnings (rules and
+fees change), and fail the run with --strict-freshness.
 """
 import asyncio
 import json
@@ -127,13 +131,39 @@ async def check_db() -> list[str]:
     return problems
 
 
-def main(argv: list[str], data_dir: Path = DATA_DIR, catalog_path: Path = CATALOG_PATH) -> int:
+STALE_AFTER_DAYS = 180
+
+
+def stale_entries(datasets: list[tuple[str, object]], today: date | None = None,
+                  max_age_days: int = STALE_AFTER_DAYS) -> list[str]:
+    """Labels of entries whose verified_date is older than max_age_days. `datasets` is
+    [(file name, parsed JSON)]; entries without a valid date are reported elsewhere."""
+    today = today or date.today()
+    out = []
+    for name, data in datasets:
+        entries = data.get("entries") if isinstance(data, dict) else None
+        for e in entries if isinstance(entries, list) else []:
+            if not isinstance(e, dict):
+                continue
+            try:
+                verified = date.fromisoformat(str(e.get("verified_date")))
+            except ValueError:
+                continue
+            age = (today - verified).days
+            if age > max_age_days:
+                out.append(f"{name} [{e.get('slug') or e.get('code')}]: last verified {verified} ({age} days ago)")
+    return out
+
+
+def main(argv: list[str], data_dir: Path = DATA_DIR, catalog_path: Path = CATALOG_PATH,
+         today: date | None = None) -> int:
     files = dataset_files(data_dir)
     if not files:
         print(f"FAIL: no data files in {data_dir}")
         return 1
 
     problems: list[str] = []
+    parsed: list[tuple[str, object]] = []
     files_by_type: dict[str, list[str]] = {}
     entry_counts: dict[str, int] = {}
     for path in files:
@@ -142,6 +172,7 @@ def main(argv: list[str], data_dir: Path = DATA_DIR, catalog_path: Path = CATALO
             problems += read_problems
             continue
         problems += check_file(path, data)
+        parsed.append((path.name, data))
         if isinstance(data, dict):
             vt = str(data.get("visa_type"))
             files_by_type.setdefault(vt, []).append(path.name)
@@ -157,6 +188,17 @@ def main(argv: list[str], data_dir: Path = DATA_DIR, catalog_path: Path = CATALO
 
     catalog_problems, catalog_count = check_catalog(catalog_path)
     problems += catalog_problems
+    catalog_data, _ = read_file(catalog_path)
+    parsed.append((catalog_path.name, catalog_data))
+
+    stale = stale_entries(parsed, today)
+    if stale:
+        print(f"WARNING: {len(stale)} entr{'y' if len(stale) == 1 else 'ies'} not re-checked in over "
+              f"{STALE_AFTER_DAYS} days; confirm them against the official pages:")
+        for line in stale:
+            print(f"  - {line}")
+        if "--strict-freshness" in argv:
+            problems += [f"stale: {line}" for line in stale]
 
     if "--db" in argv:
         problems += asyncio.run(check_db())

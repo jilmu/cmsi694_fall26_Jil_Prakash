@@ -19,6 +19,7 @@ RELATIVE_CUTOFF = 0.15
 # A catalog visa has at most ~9 short chunks: pass all the relevant ones, so "what does the
 # EB-3 require?" sees every worker group instead of just the closest one (live testing).
 CATALOG_K = 10
+RELATED_SLOTS = 2
 
 
 @dataclass(frozen=True)
@@ -41,6 +42,7 @@ async def retrieve(
     store: VectorStore,
     k: int = settings.retrieval_top_k,
     min_score: float = settings.retrieval_min_score,
+    related: Sequence[str] = (),
 ) -> Retrieval:
     """Search one visa's chunks, or several ("TN vs H-1B") with the results merged by score."""
     types = [visa_type] if isinstance(visa_type, str) else list(dict.fromkeys(visa_type))
@@ -48,6 +50,11 @@ async def retrieve(
     candidates: list[Chunk] = []
     for vt in types:
         candidates += await store.search(vt, vector, k if vt in _CHECKLIST_VISAS else max(k, CATALOG_K))
+    if related and len(types) == 1:
+        # Closely related catalog entries compete on score with the visa's own chunks; the
+        # usual cutoff keeps only those about as relevant as the best one.
+        for vt in related:
+            candidates += await store.search(vt, vector, k)
     candidates.sort(key=lambda c: c.score, reverse=True)
     best = candidates[0].score if candidates else 0.0
     if len(types) > 1:
@@ -59,5 +66,10 @@ async def retrieve(
     elif types[0] not in _CHECKLIST_VISAS:
         chunks = [c for c in candidates if c.score >= min_score]
     else:
-        chunks = [c for c in candidates if c.score >= min_score and c.score >= best - RELATIVE_CUTOFF]
+        kept = [c for c in candidates if c.score >= min_score and c.score >= best - RELATIVE_CUTOFF]
+        # Up to RELATED_SLOTS places for related entries that clear the cutoff, so seven
+        # close F-1 chunks can't push out the one OPT chunk that answers "work after I graduate?".
+        rel = [c for c in kept if c.visa_type in related][:RELATED_SLOTS]
+        own = [c for c in kept if c.visa_type not in related][: k - len(rel)]
+        chunks = sorted(own + rel, key=lambda c: c.score, reverse=True)
     return Retrieval(question=question, visa_type=" / ".join(types), chunks=chunks, best_score=best)
