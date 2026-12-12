@@ -5,6 +5,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export type Intent = "study" | "work";
 export type OfferStatus = "have_offer" | "interviewing" | "no_offer";
+export type Sponsorship = "yes" | "no" | "unsure";
 
 export interface Option {
   value: string;
@@ -16,6 +17,7 @@ export interface IntakeOptions {
   current_statuses: Option[];
   intents: Option[];
   offer_statuses: Option[];
+  sponsorship_statuses?: Option[];
   text_min_length: number;
   text_max_length: number;
 }
@@ -28,6 +30,7 @@ export interface IntakeValues {
   program: string;
   job_title: string;
   offer_status: "" | OfferStatus;
+  h1b_sponsor: "" | Sponsorship; // optional, asked only with a job offer
 }
 
 export type IntakeField = keyof IntakeValues;
@@ -48,7 +51,14 @@ export const EMPTY_INTAKE: IntakeValues = {
   program: "",
   job_title: "",
   offer_status: "",
+  h1b_sponsor: "",
 };
+
+export const SPONSORSHIP_OPTIONS: Option[] = [
+  { value: "yes", label: "Yes, they will sponsor an H-1B" },
+  { value: "no", label: "No, they can't or won't sponsor an H-1B" },
+  { value: "unsure", label: "I'm not sure" },
+];
 
 // ---------------------------------------------------------------------------
 // Validation
@@ -119,7 +129,12 @@ export function toPayload(values: IntakeValues, sessionId?: string) {
   };
   return values.intent === "study"
     ? { ...base, school: normalizeText(values.school), program: normalizeText(values.program) }
-    : { ...base, job_title: normalizeText(values.job_title), offer_status: values.offer_status };
+    : {
+        ...base,
+        job_title: normalizeText(values.job_title),
+        offer_status: values.offer_status,
+        ...(values.offer_status === "have_offer" && values.h1b_sponsor ? { h1b_sponsor: values.h1b_sponsor } : {}),
+      };
 }
 
 // ---------------------------------------------------------------------------
@@ -177,6 +192,7 @@ export interface IntakeRecord {
   program: string | null;
   job_title: string | null;
   offer_status: OfferStatus | null;
+  h1b_sponsor?: Sponsorship | null;
 }
 
 /** Load stored answers so a user sent back from the results page can fix them. */
@@ -195,6 +211,7 @@ export function valuesFromRecord(record: IntakeRecord): IntakeValues {
     program: record.program ?? "",
     job_title: record.job_title ?? "",
     offer_status: record.offer_status ?? "",
+    h1b_sponsor: record.h1b_sponsor ?? "",
   };
 }
 

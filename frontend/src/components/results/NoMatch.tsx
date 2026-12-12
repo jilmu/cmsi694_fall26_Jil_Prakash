@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HelpCircle, PencilLine } from "lucide-react";
+import Suggestions from "@/components/catalog/Suggestions";
 import type { MatchResult } from "@/lib/results";
 
 /** Shown when the matcher returns 'undetermined': says exactly what is missing and links back to fix it. */
@@ -8,6 +9,7 @@ export default function NoMatch({ match }: { match: MatchResult }) {
   const href = `/intake?from=${encodeURIComponent(match.profile_id)}${fix ? `&fix=${encodeURIComponent(fix)}` : ""}`;
 
   return (
+    <>
     <div
       data-testid="no-match"
       className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-6 sm:p-8"
@@ -42,5 +44,7 @@ export default function NoMatch({ match }: { match: MatchResult }) {
         Edit my answers
       </Link>
     </div>
+    <Suggestions suggestions={match.suggestions ?? []} />
+    </>
   );
 }

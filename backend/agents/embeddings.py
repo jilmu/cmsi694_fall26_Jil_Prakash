@@ -50,7 +50,8 @@ def get_embedder() -> Embedder:
     return _default
 
 
-CATEGORY_NAMES = {"eligibility": "eligibility requirement", "document": "required document", "process_step": "application step"}
+CATEGORY_NAMES = {"eligibility": "eligibility requirement", "document": "required document", "process_step": "application step",
+                  "catalog": "information"}
 
 
 def chunk_text(visa_type: str, category: str, title: str, text: str, purpose: Optional[str]) -> str:

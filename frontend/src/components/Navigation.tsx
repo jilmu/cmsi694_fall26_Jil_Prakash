@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageSquare, Globe, ClipboardList, Info } from "lucide-react";
+import { MessageSquare, Globe, ClipboardList, Info, Library } from "lucide-react";
 
 // /explore and /profile are Sprint 0 scaffold pages backed by routes that are now off
 // (settings.enable_legacy_routes), so they're no longer linked.
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Globe },
   { href: "/intake", label: "Get Started", icon: ClipboardList },
   { href: "/chat", label: "Assistant", icon: MessageSquare },
+  { href: "/visas", label: "All Visas", icon: Library },
   { href: "/about", label: "About", icon: Info },
 ];
 

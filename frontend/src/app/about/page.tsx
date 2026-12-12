@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ExternalLink, Loader2 } from "lucide-react";
 import Disclaimer from "@/components/results/Disclaimer";
+import { getCatalog, type CatalogEntry } from "@/lib/catalog";
 import { RequirementsError, formatDate, getRequirements, type VisaRequirements } from "@/lib/requirements";
 
 interface Source {
@@ -14,8 +15,18 @@ interface Source {
   lastVerified: string;
 }
 
-function collectSources(sets: VisaRequirements[]): Source[] {
+function collectSources(sets: VisaRequirements[], catalog: CatalogEntry[] = []): Source[] {
   const byUrl = new Map<string, Source>();
+  for (const e of catalog) {
+    if (e.full_checklist) continue; // F-1 and H-1B sources come from their checklists below
+    const s = byUrl.get(e.source_url) ?? {
+      url: e.source_url, title: e.source_title, visas: new Set<string>(), entries: 0, lastVerified: e.verified_date,
+    };
+    s.visas.add(e.code);
+    s.entries += 1;
+    if (e.verified_date > s.lastVerified) s.lastVerified = e.verified_date;
+    byUrl.set(e.source_url, s);
+  }
   for (const set of sets) {
     for (const item of [...set.eligibility, ...set.documents, ...set.process_steps]) {
       const s = byUrl.get(item.source_url) ?? {
@@ -35,8 +46,14 @@ export default function AboutPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([getRequirements("F-1"), getRequirements("H-1B")])
-      .then((sets) => setSources(collectSources(sets)))
+    Promise.all([
+      getRequirements("F-1"),
+      getRequirements("H-1B"),
+      getCatalog().catch(() => null), // the checklist sources still show if the catalog fails
+    ])
+      .then(([f1, h1b, catalog]) =>
+        setSources(collectSources([f1, h1b], catalog ? catalog.categories.flatMap((g) => g.entries) : [])),
+      )
       .catch((err) => setError(err instanceof RequirementsError ? err.message : "Could not load the source list."));
   }, []);
 
@@ -45,10 +62,11 @@ export default function AboutPage() {
       <header>
         <h1 className="text-3xl font-bold text-slate-900 mb-3">About VisaPath</h1>
         <p className="text-slate-600">
-          VisaPath helps people work out which U.S. visa fits their plans and what it takes to get it. It covers two
-          visas: the <strong>F-1 student visa</strong> and the <strong>H-1B specialty occupation work visa</strong>.
-          Everything it tells you comes from official U.S. government pages, and every requirement links to the page
-          it came from.
+          VisaPath helps people work out which U.S. visa fits their plans and what it takes to get it. It has a full,
+          step-by-step checklist for the <strong>F-1 student visa</strong> and the <strong>H-1B specialty occupation
+          work visa</strong>, and an overview of <Link href="/visas" className="text-brand-600 hover:text-brand-700">every
+          common U.S. visa</Link> (work, study, exchange, visit, family and green cards). Everything it tells you comes
+          from official U.S. government pages, and every item links to the page it came from.
         </p>
       </header>
 
@@ -56,7 +74,7 @@ export default function AboutPage() {
         <h2 className="text-xl font-semibold text-slate-900 mb-3">How it works</h2>
         <ol className="list-decimal pl-5 space-y-2 text-slate-700">
           <li>You describe your situation in the <Link href="/chat" className="text-brand-600 hover:text-brand-700">assistant</Link> or answer the <Link href="/intake" className="text-brand-600 hover:text-brand-700">short form</Link>.</li>
-          <li>Written rules match you to F-1 or H-1B. If something is missing, you get asked for it instead of a guess.</li>
+          <li>Written rules match you to F-1 or H-1B. If something is missing, you get asked for it instead of a guess. If neither fits (for example, your employer can&apos;t sponsor an H-1B), you get other visas to look into, each with the condition it depends on.</li>
           <li>Your checklist shows each eligibility rule, document and step with its source and the date it was last checked.</li>
           <li>
             When you ask a question, the assistant finds the relevant official passages and writes an answer from
@@ -96,8 +114,8 @@ export default function AboutPage() {
       <section>
         <h2 className="text-xl font-semibold text-slate-900 mb-3">Limits</h2>
         <ul className="list-disc pl-5 space-y-2 text-slate-700">
-          <li>Only the F-1 and H-1B visas are covered. Questions about other visas, green cards or citizenship are declined rather than guessed.</li>
-          <li>Matching uses a few simple rules (study with a school and program → F-1; work with a job offer → H-1B). It doesn&apos;t assess whether you personally qualify, and it can&apos;t predict whether you&apos;ll be approved.</li>
+          <li>Only the F-1 and H-1B have full checklists. Other visas have a short overview (who it&apos;s for, key requirements, the official page); the official page has the full rules. Visas outside the catalog and citizenship questions are declined rather than guessed.</li>
+          <li>Matching uses a few simple rules (study with a school and program → F-1; work with a job offer from an employer that will sponsor → H-1B). Other visas are only suggested, never matched. It doesn&apos;t assess whether you personally qualify, and it can&apos;t predict whether you&apos;ll be approved.</li>
           <li>The information is checked by hand against the official pages on the date shown. Rules and fees change; always confirm on the linked page before acting.</li>
           <li>Answers can only be as complete as the sources we hold. If something isn&apos;t covered, the assistant says so.</li>
           <li>The AI assistant can be wrong despite the fact-check. Treat it as a guide to the official pages, not a replacement for them.</li>

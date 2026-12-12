@@ -29,7 +29,7 @@ async def create_intake(
     submission = IntakeSubmission(
         id=uuid.uuid4(),
         session_id=payload.session_id or uuid.uuid4(),
-        **payload.model_dump(exclude={"session_id"}),
+        **payload.to_record(),
     )
     session.add(submission)
     await session.flush()

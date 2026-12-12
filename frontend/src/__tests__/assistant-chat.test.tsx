@@ -91,6 +91,29 @@ describe("chat assistant", () => {
     expect(screen.getAllByTestId("user-message")).toHaveLength(3);
   });
 
+  it("lists other visas with their sources when the user asks for alternatives", async () => {
+    const SUGGESTED = reply({
+      kind: "suggestions",
+      reply: "Here are other visas you could look into:\n- TN, TN USMCA professionals: Only for citizens of Canada and Mexico.",
+      suggestions: [{
+        code: "TN", name: "TN USMCA professionals", category: "work", why: "Only for citizens of Canada and Mexico.",
+        condition: "if the job qualifies", source_url: "https://www.uscis.gov/tn", source_title: "TN USMCA Professionals - USCIS",
+        full_checklist: false,
+      }],
+      citations: [{ title: "TN USMCA professionals", source_title: "TN USMCA Professionals - USCIS", source_url: "https://www.uscis.gov/tn", verified_date: "2026-12-11" }],
+      state: { ...MATCHED.state, excluded_visas: ["H-1B"] },
+    });
+    mockBackend(SUGGESTED);
+    render(<AssistantChat />);
+    await say("i cannot be on h1b");
+    const message = (await screen.findAllByTestId("assistant-message")).at(-1)!;
+    expect(message).toHaveAttribute("data-kind", "suggestions");
+    expect(message).toHaveTextContent("Here are other visas you could look into");
+    expect(within(message).getByTestId("all-visas-link")).toHaveAttribute("href", "/visas");
+    expect(within(within(message).getByTestId("citations")).getByRole("link", { name: /TN USMCA professionals/ }))
+      .toHaveAttribute("href", "https://www.uscis.gov/tn");
+  });
+
   it("shows clickable citations under each answer", async () => {
     mockBackend(ANSWER);
     render(<AssistantChat />);

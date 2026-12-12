@@ -1,7 +1,7 @@
 """Fail if any requirement entry is missing citation data.
 
 Usage (from backend/):
-    python -m scripts.check_citations          # scan data/requirements/*.json
+    python -m scripts.check_citations          # scan data/requirements/*.json and data/catalog/visas.json
     python -m scripts.check_citations --db     # also scan the visa_requirements table
 
 Every entry needs an https source_url on a .gov domain, a source_title, and a
@@ -16,8 +16,10 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from schemas.catalog import Catalog
 from schemas.requirements import RequirementDataset, VisaType, check_source_url, check_verified_date
 from scripts.dataset import DATA_DIR, dataset_files
+from services.catalog import CATALOG_PATH
 
 
 def check_entry(label: str, entry: dict) -> list[str]:
@@ -79,6 +81,30 @@ def check_file(path: Path, data: object = None) -> list[str]:
     return problems
 
 
+def check_catalog(path: Path) -> tuple[list[str], int]:
+    """Every catalog entry needs the same citation as a checklist entry. Returns (problems, entries)."""
+    data, problems = read_file(path)
+    if problems:
+        return problems, 0
+    entries = data.get("entries") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or not entries:
+        return [f"{path.name}: no entries found"], 0
+    for i, entry in enumerate(entries):
+        code = entry.get("code", f"#{i}") if isinstance(entry, dict) else f"#{i}"
+        if not isinstance(entry, dict):
+            problems.append(f"{path.name} [{code}]: entry is not an object")
+            continue
+        problems += check_entry(f"{path.name} [{code}]", entry)
+    if not problems:
+        try:
+            Catalog.model_validate(data)
+        except ValidationError as exc:
+            for err in exc.errors():
+                loc = ".".join(str(p) for p in err["loc"])
+                problems.append(f"{path.name} {loc}: {err['msg'].removeprefix('Value error, ')}")
+    return problems, len(entries)
+
+
 async def check_db() -> list[str]:
     from sqlmodel import select
 
@@ -101,7 +127,7 @@ async def check_db() -> list[str]:
     return problems
 
 
-def main(argv: list[str], data_dir: Path = DATA_DIR) -> int:
+def main(argv: list[str], data_dir: Path = DATA_DIR, catalog_path: Path = CATALOG_PATH) -> int:
     files = dataset_files(data_dir)
     if not files:
         print(f"FAIL: no data files in {data_dir}")
@@ -129,6 +155,9 @@ def main(argv: list[str], data_dir: Path = DATA_DIR) -> int:
         elif len(names) > 1:
             problems.append(f"{vt.value}: defined in more than one file ({', '.join(names)})")
 
+    catalog_problems, catalog_count = check_catalog(catalog_path)
+    problems += catalog_problems
+
     if "--db" in argv:
         problems += asyncio.run(check_db())
 
@@ -138,7 +167,8 @@ def main(argv: list[str], data_dir: Path = DATA_DIR) -> int:
             print(f"  - {p}")
         return 1
     summary = ", ".join(f"{vt.value}: {entry_counts.get(vt.value, 0)} entries" for vt in VisaType)
-    print(f"OK: every entry in {len(files)} file(s) has a .gov source and verified date ({summary})")
+    print(f"OK: every entry in {len(files)} file(s) has a .gov source and verified date ({summary}; "
+          f"visa catalog: {catalog_count} entries)")
     return 0
 
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, BadgeCheck, Loader2, RotateCcw } from "lucide-react";
+import Suggestions from "@/components/catalog/Suggestions";
 import Disclaimer from "./Disclaimer";
 import NoMatch from "./NoMatch";
 import RequirementsChecklist from "./RequirementsChecklist";
@@ -102,6 +103,7 @@ function Matched({ data }: { data: Extract<ResultsData, { kind: "matched" }> }) 
       </p>
 
       <RequirementsChecklist data={requirements} />
+      <Suggestions suggestions={match.suggestions ?? []} title="Other visas you could also look into" />
     </>
   );
 }

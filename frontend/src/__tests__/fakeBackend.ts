@@ -4,6 +4,7 @@
 import { vi } from "vitest";
 import type { RequirementItem, VisaRequirements } from "@/lib/requirements";
 import type { MatchResult } from "@/lib/results";
+import type { Catalog, CatalogEntry, Suggestion } from "@/lib/catalog";
 
 const cite = (url: string, title: string) => ({
   source_url: url,
@@ -58,10 +59,40 @@ export const OPTIONS = {
 
 type Profile = Record<string, string | null> & { id: string };
 
+const entry = (code: string, name: string, category: CatalogEntry["category"], extra: Partial<CatalogEntry> = {}): CatalogEntry => ({
+  code, name, category, summary: `${name} summary.`, requirements: [`${code} requirement.`], who_applies: null, stay: null,
+  dependents: null, nationalities: null, nationality_note: null, needs_job_offer: null, full_checklist: false,
+  source_url: `https://www.uscis.gov/${code.toLowerCase()}`, source_title: `${code} - USCIS`, verified_date: "2026-12-11", ...extra,
+});
+
+export const CATALOG: Catalog = {
+  count: 4,
+  categories: [
+    { key: "work", label: "Work", entries: [
+      entry("H-1B", "H-1B specialty occupation work visa", "work", { full_checklist: true }),
+      entry("TN", "TN USMCA professionals (Canada and Mexico)", "work", { nationalities: ["CA", "MX"], nationality_note: "Citizens of Canada and Mexico only." }),
+      entry("O-1", "O-1 individuals with extraordinary ability", "work"),
+    ] },
+    { key: "green_card", label: "Green cards (permanent residence)", entries: [entry("EB-2", "EB-2 green card", "green_card")] },
+  ],
+};
+
+const SUGGESTIONS: Suggestion[] = [
+  { code: "L-1A", name: "L-1A intracompany transferee", category: "work", why: "Transfers a manager.", condition: "if your employer moves you", source_url: "https://www.uscis.gov/l-1a", source_title: "L-1A - USCIS", full_checklist: false },
+  { code: "EB-3", name: "EB-3 green card", category: "green_card", why: "A green card through a job offer.", condition: "if your employer will sponsor a green card", source_url: "https://www.uscis.gov/eb-3", source_title: "EB-3 - USCIS", full_checklist: false },
+];
+
 function match(p: Profile): MatchResult {
   const base = { profile_id: p.id, decision_id: `decision-${p.id}`, rules_version: "test", missing_fields: [] };
   if (p.intent === "study") {
     return { ...base, status: "matched", visa_type: "F-1", rule_id: "R3_study_f1", reason: "You want to study." };
+  }
+  if (p.offer_status === "have_offer" && p.h1b_sponsor === "no") {
+    return {
+      ...base, status: "undetermined", visa_type: null, rule_id: "R5_no_h1b_sponsor",
+      reason: "An H-1B can only be filed by your employer, and you said your employer can't sponsor one.",
+      suggestions: SUGGESTIONS,
+    };
   }
   if (p.offer_status === "have_offer") {
     return { ...base, status: "matched", visa_type: "H-1B", rule_id: "R4_work_h1b", reason: "You have a job offer." };
@@ -91,6 +122,7 @@ export function installFakeBackend(fail: Partial<Record<"match" | "requirements"
     calls.push(`${method} ${path}`);
 
     if (path === "/api/intake/options") return json(200, OPTIONS);
+    if (path === "/api/catalog") return json(200, CATALOG);
     if (path === "/api/intake" && method === "POST") {
       const id = `profile-${profiles.size + 1}`;
       profiles.set(id, { id, ...JSON.parse(String(init?.body)) });

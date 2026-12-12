@@ -1,6 +1,8 @@
 // Client for the assistant API (backend/api/routes/assistant.py). Since Sprint 5 the
 // conversation lives server-side; the browser only keeps the session ID.
 
+import type { Suggestion } from "./catalog";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export type ReplyKind =
@@ -11,7 +13,8 @@ export type ReplyKind =
   | "not_found"
   | "declined"
   | "use_form"
-  | "unverified";
+  | "unverified"
+  | "suggestions";
 
 export interface AssistantState {
   profile: Record<string, string>;
@@ -19,6 +22,7 @@ export interface AssistantState {
   pending_question: string | null;
   profile_id: string | null;
   visa_type: string | null;
+  excluded_visas?: string[];
 }
 
 export interface Citation {
@@ -41,6 +45,7 @@ export interface AssistantReply {
   asked: { field: string; label: string } | null;
   guardrail: string | null;
   verification: Verification | null;
+  suggestions?: Suggestion[];
   session_id: string | null;
   request_id: string | null;
   state: AssistantState;

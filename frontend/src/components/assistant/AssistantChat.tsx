@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BadgeCheck,
   ClipboardList,
+  Compass,
   ExternalLink,
   Loader2,
   RotateCcw,
@@ -289,6 +290,16 @@ function AssistantMessage({ reply }: { reply: AssistantReply }) {
             <BadgeCheck className="w-5 h-5 flex-none" />
             <span className="flex-1">Your match: {reply.match.visa_type}. See the full checklist</span>
             <ArrowRight className="w-4 h-4 flex-none" />
+          </Link>
+        )}
+
+        {(reply.suggestions?.length ?? 0) > 0 && (
+          <Link
+            href="/visas"
+            data-testid="all-visas-link"
+            className="mt-3 inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700"
+          >
+            <Compass className="w-4 h-4" /> See every U.S. visa
           </Link>
         )}
 

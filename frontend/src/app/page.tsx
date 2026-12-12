@@ -34,7 +34,7 @@ const PATHS = [
 
 const STEPS = [
   { icon: MessageSquare, title: "Describe your situation", text: "In your own words, or with a short form." },
-  { icon: BadgeCheck, title: "Get matched", text: "Clear rules pick F-1 or H-1B, or say what's missing." },
+  { icon: BadgeCheck, title: "Get matched", text: "Clear rules pick F-1 or H-1B, or suggest other visas that could fit." },
   { icon: Link2, title: "See a cited checklist", text: "Every requirement links to the official .gov page." },
   { icon: ShieldCheck, title: "Ask follow-ups", text: "Answers come only from those sources and are fact-checked." },
 ];
@@ -51,7 +51,7 @@ export default function HomePage() {
         <div className="relative max-w-4xl mx-auto px-4 py-16 sm:py-24 text-center">
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm mb-6">
             <span className="w-2 h-2 bg-accent-500 rounded-full" />
-            <span>F-1 student and H-1B work visas · official U.S. sources</span>
+            <span>F-1, H-1B and 30+ other U.S. visas · official U.S. sources</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-bold mb-6 leading-tight">
@@ -147,7 +147,8 @@ export default function HomePage() {
 
       <section className="max-w-5xl mx-auto px-4 py-14 text-center">
         <p className="text-slate-600 max-w-2xl mx-auto">
-          VisaPath covers the F-1 and H-1B visas only and is not legal advice.{" "}
+          VisaPath has full checklists for the F-1 and H-1B, an overview of{" "}
+          <Link href="/visas" className="font-medium text-brand-600 hover:text-brand-700">every common U.S. visa</Link>, and is not legal advice.{" "}
           <Link href="/about" className="font-medium text-brand-600 hover:text-brand-700">
             Read about our sources and limits
           </Link>

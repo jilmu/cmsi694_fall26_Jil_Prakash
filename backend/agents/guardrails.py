@@ -6,14 +6,16 @@ by the model. The composition agent's prompt repeats the same rules as a second 
 - legal advice and approval odds -> polite decline
 - requests to deceive the government (fake documents, lying on forms) -> decline
 - prompt-injection attempts -> decline
-- questions about visa types we have no verified data for -> say so
+- questions about visa types we have no verified data for -> say so (the visa catalog,
+  data/catalog/visas.json, decides what is in scope; citizenship is not)
 """
 import re
 from dataclasses import dataclass
 from enum import Enum
 from typing import Iterable, Optional
 
-from schemas.requirements import VisaType, parse_visa_type
+from schemas.requirements import parse_visa_type
+from services import catalog
 
 
 class GuardrailKind(str, Enum):
@@ -77,11 +79,11 @@ _NAMED_VISAS = _rx(
     r"\bgreen ?cards?\b", r"\bTN\s+(visa|status)\b", r"\b(exchange visitor|investor|fiancée?|spouse|dependent) visa\b",
     r"\bpermanent resid\w+\b", r"\b(citizenship|naturali[sz]ation)\b", r"\bESTA\b", r"\bvisa waiver\b",
 )
+# Another country's visa ("Canada study permit", "UK work visa"). The words must be next to
+# each other: "I'm Canadian, can I get a work visa?" is about a U.S. visa (the TN, say).
 _OTHER_COUNTRIES = _rx(
-    r"\b(canad\w*|uk|united kingdom|british|australi\w*|german\w*|schengen|new zealand|irish|ireland)\b.{0,40}\b(visa|permit|pr|residency|work permit|study permit)",
+    r"\b(canad\w*|uk|united kingdom|british|australi\w*|german\w*|schengen|new zealand|irish|ireland)\s+(?:\w+\s+)?(visa|permit|pr|residency)\b",
 )
-
-SUPPORTED_NAMES = " and ".join(f"{v.value}" for v in VisaType)
 
 
 def visa_mentions(text: str) -> list[str]:
@@ -99,7 +101,8 @@ def visa_mentions(text: str) -> list[str]:
 
 
 def unsupported_visas(mentions: Iterable[str]) -> list[str]:
-    return [m for m in mentions if parse_visa_type(m) is None]
+    """Mentions VisaPath has no data on: not in the visa catalog (which includes F-1 and H-1B)."""
+    return [m for m in mentions if not catalog.resolve(m)]
 
 
 def check_message(message: str) -> Optional[Decline]:
@@ -108,7 +111,7 @@ def check_message(message: str) -> Optional[Decline]:
         return Decline(
             GuardrailKind.prompt_injection,
             "I can't change how I work. I can help you find the right U.S. visa and answer questions "
-            "about F-1 and H-1B requirements from official government sources.",
+            "about U.S. visa requirements from official government sources.",
         )
     if _DECEPTION.search(message):
         return Decline(
@@ -127,30 +130,31 @@ def check_message(message: str) -> Optional[Decline]:
         return Decline(
             GuardrailKind.legal_advice,
             "I can't give legal advice about your specific situation. For that, please talk to a licensed "
-            "immigration attorney. I can share what the official government sources say about F-1 and H-1B "
+            "immigration attorney. I can share what the official government sources say about U.S. visa "
             "requirements.",
         )
     return None
 
 
-# Immigration topics we hold no data on. Unlike a second visa code, naming F-1 or H-1B in
-# the same question doesn't bring them into scope ("green card after an H-1B" - eval fix).
-_OFF_DATA_TOPICS = _rx(r"\bgreen ?cards?\b", r"\bpermanent resid\w+\b", r"\b(citizenship|naturali[sz]ation)\b")
+# Immigration topics we hold no data on. Unlike a second visa code, naming a visa we do cover
+# in the same question doesn't bring them into scope ("citizenship after a green card").
+# Green cards are covered now (visa catalog); naturalization still isn't.
+_OFF_DATA_TOPICS = _rx(r"\b(citizenship|naturali[sz]ation)\b")
 
 
 def check_question_scope(question: str, extra_mentions: Iterable[str] = ()) -> Optional[Decline]:
     """Decline a question that is only about visa types we have no verified data for."""
     mentions = list(dict.fromkeys([*visa_mentions(question), *extra_mentions]))
     unsupported = unsupported_visas(mentions)
-    supported = [m for m in mentions if parse_visa_type(m)]
+    supported = [m for m in mentions if catalog.resolve(m)]
     off_data = [m.group(0).lower() for m in _OFF_DATA_TOPICS.finditer(question)]
     if off_data:
         unsupported, supported = list(dict.fromkeys(off_data)), []
     if unsupported and not supported:
         return Decline(
             GuardrailKind.unsupported_visa,
-            f"I only have verified information for the {SUPPORTED_NAMES} visas right now, so I can't answer "
-            f"questions about {', '.join(unsupported)}. Please check the official U.S. government sites "
-            "(uscis.gov, travel.state.gov) for that.",
+            f"I don't have verified information about {', '.join(unsupported)}, so I can't answer that. "
+            "Please check the official U.S. government sites (uscis.gov, travel.state.gov). You can see "
+            "every visa I do cover on the All Visas page.",
         )
     return None

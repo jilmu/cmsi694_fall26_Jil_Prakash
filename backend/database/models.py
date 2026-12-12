@@ -259,6 +259,8 @@ class IntakeSubmission(SQLModel, table=True):
     # Work branch (required when intent = work)
     job_title: Optional[str] = Field(default=None, max_length=120)
     offer_status: Optional[OfferStatus] = Field(default=None)
+    # "yes" / "no" / "unsure": will the employer file an H-1B? (schemas.intake.Sponsorship)
+    h1b_sponsor: Optional[str] = Field(default=None, max_length=10)
 
     # Naive UTC to match the TIMESTAMP (without time zone) column.
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc).replace(tzinfo=None))

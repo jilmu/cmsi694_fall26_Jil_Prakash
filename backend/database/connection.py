@@ -71,6 +71,9 @@ async def init_db() -> None:
         for vt in VisaType:
             await conn.execute(text(f"ALTER TYPE visatype ADD VALUE IF NOT EXISTS '{vt.value}'"))
 
+        # Columns added after the first deploy (create_all never alters existing tables).
+        await conn.execute(text("ALTER TABLE intake_submissions ADD COLUMN IF NOT EXISTS h1b_sponsor VARCHAR(10)"))
+
     logger.info("Database initialized successfully")
 
 

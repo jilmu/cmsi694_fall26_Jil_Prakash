@@ -43,8 +43,10 @@ class ScriptedLLM:
 
 def profile_json(**fields) -> dict:
     """An interpretation-agent reply with every field present (null unless given)."""
-    base = {k: None for k in ("nationality", "current_status", "intent", "school", "program", "job_title", "offer_status", "question", "needs_clarification")}
-    return {**base, "visa_types_mentioned": [], **fields}
+    base = {k: None for k in ("nationality", "current_status", "intent", "school", "program", "job_title", "offer_status",
+                              "h1b_sponsor", "question", "needs_clarification")}
+    return {**base, "visa_types_mentioned": [], "wants_alternatives": False, "excluded_visas": [],
+            "wants_best_option": False, **fields}
 
 
 class HashEmbedder:
@@ -78,8 +80,15 @@ def dataset_chunks() -> list[Chunk]:
     return chunks
 
 
+def knowledge_chunks() -> list[Chunk]:
+    """Everything the assistant can search: both checklists plus the visa catalog."""
+    from services.catalog import catalog_chunks
+
+    return dataset_chunks() + catalog_chunks()
+
+
 def memory_store(embedder) -> InMemoryVectorStore:
-    """The real dataset, embedded with `embedder`, in an in-memory store."""
-    chunks = dataset_chunks()
+    """The real dataset and visa catalog, embedded with `embedder`, in an in-memory store."""
+    chunks = knowledge_chunks()
     vectors = embedder.embed([chunk_text(c.visa_type, c.category, c.title, c.text, c.purpose) for c in chunks])
     return InMemoryVectorStore(list(zip(chunks, vectors)))

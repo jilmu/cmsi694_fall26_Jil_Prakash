@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from api.errors import register_error_handlers
 from api.middleware import RateLimitMiddleware, setup_cors
 from api.routes.assistant import admin_router, router as assistant_router
+from api.routes.catalog import router as catalog_router
 from api.routes.health import router as health_router
 from api.routes.intake import router as intake_router
 from api.routes.match import router as match_router
@@ -94,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(intake_router)
     app.include_router(requirements_router)
     app.include_router(match_router)
+    app.include_router(catalog_router)
     app.include_router(assistant_router)
     app.include_router(admin_router)
 

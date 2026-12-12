@@ -4,6 +4,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from schemas.catalog import Suggestion
 from schemas.requirements import VisaType
 from services.matching import MatchResult, MatchStatus
 
@@ -23,6 +24,8 @@ class MatchResponse(BaseModel):
     rules_version: str
     reason: str
     missing_fields: list[MissingFieldOut]
+    # Other visas worth a look (from the visa catalog), each with the condition it depends on.
+    suggestions: list[Suggestion] = []
 
     @classmethod
     def from_result(

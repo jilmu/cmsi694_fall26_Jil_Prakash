@@ -1,5 +1,6 @@
 // Results page data (Sprint 3): GET /api/match/{profile_id}, then the matched visa's requirements.
 
+import type { Suggestion } from "./catalog";
 import { getRequirements, type VisaRequirements } from "./requirements";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -19,6 +20,7 @@ export interface MatchResult {
   rules_version: string;
   reason: string;
   missing_fields: MissingField[];
+  suggestions?: Suggestion[]; // other visas worth a look (visa catalog)
 }
 
 export type ResultsData =

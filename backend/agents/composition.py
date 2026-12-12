@@ -67,7 +67,7 @@ def _sources_block(chunks: list[Chunk]) -> str:
     parts = []
     for i, c in enumerate(chunks, 1):
         purpose = f"\nWhy it's needed: {c.purpose}" if c.purpose else ""
-        parts.append(f'<source id="{i}" title="{c.title}">\n{c.text}{purpose}\n</source>')
+        parts.append(f'<source id="{i}" visa="{c.visa_type}" title="{c.title}">\n{c.text}{purpose}\n</source>')
     return "\n".join(parts)
 
 

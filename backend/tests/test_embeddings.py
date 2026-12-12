@@ -20,9 +20,9 @@ from tests.fakes import HashEmbedder
 from tests.requirements_fixtures import sample_dataset
 
 
-async def embed_all(db, embedder=None):
+async def embed_all(db, embedder=None, include_catalog=False):
     async with db.session_factory() as session, session.begin():
-        return await sync_embeddings(session, embedder or HashEmbedder())
+        return await sync_embeddings(session, embedder or HashEmbedder(), include_catalog=include_catalog)
 
 
 async def rows(db):
@@ -42,6 +42,26 @@ def test_every_entry_gets_an_embedding_with_source_metadata():
         assert len(e.embedding) == HashEmbedder.dims
         assert e.source_url.startswith("https://") and e.source_title and e.verified_date
         assert e.model == HashEmbedder.model_name
+
+
+def test_visa_catalog_is_embedded_alongside_the_checklists():
+    from services.catalog import catalog_chunks, load_catalog
+
+    async def go():
+        async with app_client() as (_, db):
+            first = await embed_all(db, include_catalog=True)
+            again = await embed_all(db, include_catalog=True)
+            return first, again, await rows(db), await db.all(VisaRequirement)
+
+    first, again, embedded, requirements = run(go())
+    chunks = catalog_chunks()
+    assert first["embedded"] == len(requirements) + len(chunks)
+    assert again == {"embedded": 0, "unchanged": len(requirements) + len(chunks), "deleted": 0}
+    codes = {e.visa_type for e in embedded}
+    deep = {e.code for e in load_catalog().entries if e.full_checklist}
+    assert {e.code for e in load_catalog().entries} - deep <= codes  # every catalog visa is searchable
+    tn = [e for e in embedded if e.visa_type == "TN"]
+    assert tn and all(e.category == "catalog" and e.source_url.startswith("https://www.uscis.gov/") for e in tn)
 
 
 def test_rerun_without_changes_does_nothing():

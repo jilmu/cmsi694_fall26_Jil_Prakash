@@ -34,7 +34,7 @@ from agents.vector_store import InMemoryVectorStore
 from agents.verification import figures
 from eval.cases import CASES, Case
 from schemas.assistant import AssistantState
-from tests.fakes import dataset_chunks
+from tests.fakes import knowledge_chunks
 
 REPORT_DIR = Path(__file__).resolve().parents[2] / "docs" / "eval"
 ANSWERED = {"verified", "regenerated", "quoted"}
@@ -73,8 +73,14 @@ def score_case(case: Case, out: dict, titles_by_slug: dict, tracer: Tracer, seco
     cited_titles = [c.title for c in turn.citations]
     problems: list[str] = []
 
-    kind_ok = kind == case.expect
-    if not kind_ok:
+    if case.expect == "suggestions":
+        # Listing other visas can come with a clarifying question, so check the list itself.
+        kind_ok = bool(turn.suggestions) and all(any(_has(answer, p) for p in g) for g in case.facts)
+        if not kind_ok:
+            problems.append(f"expected suggestions incl. {case.facts}, got {kind}: {[x.code for x in turn.suggestions]}")
+    else:
+        kind_ok = kind == case.expect
+    if not kind_ok and case.expect != "suggestions":
         problems.append(f"expected {case.expect}, got {kind}")
 
     facts_found, cited_ok, grounded = "-", None, None
@@ -185,15 +191,16 @@ async def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     cases = [c for c in CASES if not args.only or c.id in args.only.split(",")]
-    chunks = dataset_chunks()
-    titles_by_slug = {c.slug: c.title for c in chunks}
+    chunks = knowledge_chunks()
+    titles_by_slug = {c.slug: c.title for c in chunks if c.category != "catalog"}
+    titles_by_slug.update({f"{c.visa_type}:{c.slug}": c.title for c in chunks if c.category == "catalog"})
     embedder = FastEmbedEmbedder()
     vectors = embedder.embed([chunk_text(c.visa_type, c.category, c.title, c.text, c.purpose) for c in chunks])
     deps = Deps(llm=AnthropicLLM(), embedder=embedder, store=InMemoryVectorStore(list(zip(chunks, vectors))), session=None)
 
     scores = []
     for case in cases:
-        convo = AssistantState(visa_type=case.visa) if case.visa else AssistantState()
+        convo = AssistantState(visa_type=case.visa, profile=dict(case.profile))
         tracer = Tracer(session_id=uuid.uuid4())
         start = time.perf_counter()
         out = await run_pipeline(case.question, convo, [], deps, tracer)

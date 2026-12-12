@@ -12,10 +12,10 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Optional
 
-from schemas.intake import Intent, OfferStatus
+from schemas.intake import Intent, OfferStatus, Sponsorship
 from schemas.requirements import VisaType
 
-RULES_VERSION = "2026-10-27"
+RULES_VERSION = "2026-12-11"
 
 
 class MatchStatus(str, Enum):
@@ -46,6 +46,7 @@ _LABELS = {
     "program": "Program",
     "job_title": "Job title",
     "offer_status": "Job offer",
+    "h1b_sponsor": "H-1B sponsorship",
 }
 
 
@@ -140,6 +141,16 @@ def match_profile(profile: Any) -> MatchResult:
             reason="We need a few more answers before we can match you to the H-1B work visa, "
             "which requires a confirmed job offer from a U.S. employer.",
             missing_fields=missing,
+        )
+    # R5: the employer can't or won't file an H-1B petition -> not H-1B. Only the employer
+    # can file it, so the offer alone doesn't make H-1B a fit. Other visas are suggested
+    # from the catalog (services/catalog.suggest).
+    if _enum(Sponsorship, _value(profile, "h1b_sponsor")) == Sponsorship.no:
+        return MatchResult(
+            status=MatchStatus.undetermined,
+            rule_id="R5_no_h1b_sponsor",
+            reason="An H-1B can only be filed by your employer, and you said your employer can't sponsor one, "
+            "so the H-1B doesn't fit. Other visas may: see the options below.",
         )
     return MatchResult(
         status=MatchStatus.matched,

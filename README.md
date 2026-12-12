@@ -100,7 +100,7 @@ cd frontend
 npm install
 npm run dev
 
-# Load the F-1 and H-1B requirements datasets, then embed them for the assistant
+# Load the F-1 and H-1B requirements datasets, then embed them (and the visa catalog) for the assistant
 cd backend && python -m scripts.load_requirements && python -m scripts.embed_requirements
 
 # Run every test (citation check + backend + frontend flow tests)
@@ -117,6 +117,8 @@ make test
 ### AI assistant (Sprint 4)
 
 `/chat`: describe your situation in plain words → clarifying questions → visa match → follow-up questions answered only from cited official sources. See [docs/assistant.md](docs/assistant.md).
+
+`/visas`: every common U.S. visa (work, study, exchange, visit, family, green cards) with who it's for, key requirements and its official page. See [docs/visa-catalog.md](docs/visa-catalog.md).
 
 ### Non-AI results path (Sprint 3)
 

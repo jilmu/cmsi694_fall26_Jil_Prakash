@@ -13,14 +13,14 @@ from agents.vector_store import Chunk
 from api.routes import assistant as assistant_route
 from database.models import IntakeSubmission, MatchDecision
 from tests.db_app import app_client, run
-from tests.fakes import HashEmbedder, ScriptedLLM, dataset_chunks, profile_json
+from tests.fakes import HashEmbedder, ScriptedLLM, knowledge_chunks, profile_json
 
 
 class StaticStore:
     """Returns the dataset chunks named in `slugs` (score 0.8), regardless of the query."""
 
     def __init__(self, *slugs: str) -> None:
-        self.chunks = {(c.visa_type, c.slug): c for c in dataset_chunks()}
+        self.chunks = {(c.visa_type, c.slug): c for c in knowledge_chunks()}
         self.slugs = slugs
         self.searches: list[str] = []
 
@@ -168,10 +168,11 @@ def test_guardrails_decline_before_any_model_call(monkeypatch, message, guardrai
 
 
 def test_unsupported_visa_question_is_declined(monkeypatch):
-    llm = ScriptedLLM(profile_json(question="What documents do I need for a J-1 visa?", visa_types_mentioned=["J-1"]))
-    replies, _, _ = converse(["what do I need for a J-1?"], llm, monkeypatch=monkeypatch)
+    # K-1 (fiance) isn't in the visa catalog, so there's nothing verified to answer from.
+    llm = ScriptedLLM(profile_json(question="What documents do I need for a K-1 visa?", visa_types_mentioned=["K-1"]))
+    replies, _, _ = converse(["what do I need for a K-1?"], llm, monkeypatch=monkeypatch)
     assert replies[0]["kind"] == "declined" and replies[0]["guardrail"] == "unsupported_visa"
-    assert "J-1" in replies[0]["reply"]
+    assert "K-1" in replies[0]["reply"]
 
 
 def test_mentioning_an_unsupported_current_visa_is_fine(monkeypatch):

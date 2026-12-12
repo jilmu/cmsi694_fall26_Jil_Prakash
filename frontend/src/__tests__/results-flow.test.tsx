@@ -21,7 +21,7 @@ beforeEach(() => {
   nav.search = new URLSearchParams();
 });
 
-async function fillAndSubmit(answers: { intent: "study" | "work"; offer?: string }) {
+async function fillAndSubmit(answers: { intent: "study" | "work"; offer?: string; sponsor?: string }) {
   const user = userEvent.setup();
   render(<IntakeScreen />);
   await user.selectOptions(await screen.findByLabelText(/Nationality/), "IN");
@@ -34,6 +34,7 @@ async function fillAndSubmit(answers: { intent: "study" | "work"; offer?: string
     await user.click(screen.getByRole("radio", { name: /Work/ }));
     await user.type(screen.getByLabelText(/Job title/), "Software Engineer");
     await user.selectOptions(screen.getByLabelText(/Job offer status/), answers.offer ?? "have_offer");
+    if (answers.sponsor) await user.selectOptions(screen.getByLabelText(/sponsor an H-1B/), answers.sponsor);
   }
   await user.click(screen.getByRole("button", { name: /See my visa results/ }));
   await waitFor(() => expect(nav.push).toHaveBeenCalledTimes(1));
@@ -137,6 +138,35 @@ describe("no match", () => {
 
     openResults("profile-2");
     expect(await screen.findByTestId("match-banner")).toHaveTextContent("H-1B");
+  });
+});
+
+describe("employer can't sponsor an H-1B", () => {
+  it("asks about sponsorship only with an offer, sends it, and shows other visas instead of H-1B", async () => {
+    const { profiles } = installFakeBackend();
+    const profileId = await fillAndSubmit({ intent: "work", sponsor: "no" });
+    expect(profiles.get(profileId)?.h1b_sponsor).toBe("no");
+    openResults(profileId);
+
+    const panel = await screen.findByTestId("no-match");
+    expect(panel).toHaveTextContent(/can only be filed by your employer/);
+    expect(screen.queryByTestId("match-banner")).not.toBeInTheDocument();
+    const suggestions = screen.getByTestId("suggestions");
+    expect(within(suggestions).getAllByTestId("suggestion")).toHaveLength(2);
+    expect(suggestions).toHaveTextContent("L-1A");
+    expect(suggestions).toHaveTextContent("Only if your employer will sponsor a green card.");
+    expect(within(suggestions).getByRole("link", { name: "EB-3 - USCIS" })).toHaveAttribute("href", "https://www.uscis.gov/eb-3");
+    expect(within(suggestions).getByRole("link", { name: /See every U.S. visa/ })).toHaveAttribute("href", "/visas");
+  });
+
+  it("leaves sponsorship out of the payload when there is no offer", async () => {
+    const { profiles } = installFakeBackend();
+    const user = userEvent.setup();
+    render(<IntakeScreen />);
+    await user.click(await screen.findByRole("radio", { name: /Work/ }));
+    await user.selectOptions(screen.getByLabelText(/Job offer status/), "no_offer");
+    expect(screen.queryByLabelText(/sponsor an H-1B/)).not.toBeInTheDocument();
+    expect(profiles.size).toBe(0);
   });
 });
 

@@ -61,6 +61,7 @@ async def handle_message(message: str, session_id: Optional[uuid.UUID], deps: De
         asked=turn.asked,
         guardrail=turn.guardrail,
         verification=turn.verification,
+        suggestions=turn.suggestions,
         session_id=session.id,
         request_id=tracer.request_id,
         state=convo,

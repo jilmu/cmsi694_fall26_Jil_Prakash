@@ -15,6 +15,7 @@ from sqlalchemy.pool import StaticPool
 
 from api.errors import register_error_handlers
 from api.routes.assistant import admin_router, router as assistant_router
+from api.routes.catalog import router as catalog_router
 from api.routes.intake import router as intake_router
 from api.routes.match import router as match_router
 from api.routes.requirements import router as requirements_router
@@ -70,7 +71,7 @@ async def app_client(
 
     app = FastAPI()
     register_error_handlers(app)
-    for router in (intake_router, match_router, requirements_router, assistant_router, admin_router):
+    for router in (intake_router, match_router, catalog_router, requirements_router, assistant_router, admin_router):
         app.include_router(router)
 
     async def override():

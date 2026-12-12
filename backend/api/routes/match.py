@@ -9,6 +9,7 @@ from sqlmodel import select
 from database.connection import get_session
 from database.models import IntakeSubmission, MatchDecision
 from schemas.match import MatchResponse
+from services.catalog import suggest_for_match
 from services.matching import RULES_VERSION, MatchResult, match_profile
 
 router = APIRouter(prefix="/api/match", tags=["match"])
@@ -50,4 +51,6 @@ async def match(
         raise HTTPException(status_code=404, detail=f"No intake profile found with ID {profile_id}")
 
     outcome, decision = await match_and_log(session, profile)
-    return MatchResponse.from_result(profile_id, decision.id, outcome, RULES_VERSION)
+    response = MatchResponse.from_result(profile_id, decision.id, outcome, RULES_VERSION)
+    response.suggestions = suggest_for_match(profile, outcome)
+    return response

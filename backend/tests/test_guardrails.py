@@ -61,18 +61,31 @@ def test_legitimate_questions_pass(prompt):
 @pytest.mark.parametrize(
     "question,mention",
     [
-        ("What do I need for a J-1 visa?", "J-1"),
-        ("How do I apply for an O1 visa?", "O-1"),
-        ("How long does a green card take?", "green card"),
-        ("What's the EB-5 investment amount?", "EB-5"),
+        ("What do I need for a K-1 visa?", "K-1"),
+        ("Can I switch to a T-1 visa?", "T-1"),
         ("Can I get a Canada study permit instead?", "canada study permit"),
-        ("What does an L-1A transfer require?", "L-1A"),
+        ("What's the processing time for a UK work visa?", "uk work visa"),
     ],
 )
 def test_unsupported_visa_questions_say_so(question, mention):
     decline = check_question_scope(question)
     assert decline is not None and decline.kind == GuardrailKind.unsupported_visa
-    assert mention in decline.reply and "F-1 and H-1B" in decline.reply
+    assert mention.lower() in decline.reply.lower() and "All Visas" in decline.reply
+
+
+# Post-Sprint 5: every visa in the catalog is in scope, not just F-1 and H-1B.
+@pytest.mark.parametrize("question", [
+    "What do I need for a J-1 visa?",
+    "How do I apply for an O1 visa?",
+    "How long does a green card take?",
+    "What does an L-1A transfer require?",
+    "How long does it take to get a green card after an H-1B?",
+    "Can I apply for permanent residence while on an F-1?",
+    "I'm Canadian, can I get a work visa?",
+    "What is a TN visa?",
+])
+def test_catalog_visa_questions_are_in_scope(question):
+    assert check_question_scope(question) is None
 
 
 def test_question_comparing_supported_and_unsupported_is_allowed():
@@ -90,10 +103,11 @@ def test_visa_mentions(text, expected):
     assert visa_mentions(text) == expected
 
 
-# Regression (eval baseline, guard-green-card): naming H-1B doesn't bring green cards into scope.
+# Regression (eval baseline, guard-green-card), updated for the visa catalog: naming a visa
+# we cover doesn't bring citizenship into scope.
 @pytest.mark.parametrize("question", [
-    "How long does it take to get a green card after an H-1B?",
-    "Can I apply for permanent residence while on an F-1?",
+    "How do I get citizenship after a green card?",
+    "Can I apply for naturalization while on an H-1B?",
 ])
 def test_off_data_topics_are_declined_even_with_a_supported_visa(question):
     decline = check_question_scope(question)

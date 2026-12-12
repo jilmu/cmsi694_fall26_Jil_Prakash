@@ -31,3 +31,17 @@ Each fix has a regression test: `test_follow_up_that_adds_profile_detail_keeps_t
 ## What verification did in the after-fixes run
 
 There were 3 verification retries across 26 questions; every one passed on the regenerated draft, and none ended in the "couldn't verify" fallback. Faithful first drafts passed unchanged.
+
+## Visa catalog (2026-12-11)
+
+Report: [visa-catalog.md](visa-catalog.md). 32 questions (26 from before, with two guardrail cases relabelled because J-1 and green cards are now in scope, plus 5 catalog questions and 1 alternatives question): **100% accuracy, groundedness and citation accuracy**, 3 verification retries, 0 unverified fallbacks.
+
+Fixed along the way:
+
+- **Over-eager correction.** A rule meant to drop the H-1B match when a new fact rules it out ("they can't sponsor") also fired when the profile was only incomplete, and dropped the F-1 match on 4 F-1 questions. It now fires only when the matcher rules the visa out with nothing missing.
+- **"Tourist visa" alias.** It sent "Can I just study on a tourist visa?" to the Visa Waiver pages instead of the F-1 checklist; removed (the B-2 isn't in the catalog).
+- **"Which visa?" on a matched conversation.** In 1 of 4 runs the interpreter asked which visa "the application fee" meant. It now gets told the matched visa.
+- **From live testing:** suggestions repeated after a specific question (the model restates old facts), and chunk titles like "TN requirement 1, 2, 3, 5" made the answer comment on the missing number 4. Suggestions now only come with a new fact, and titles describe the requirement.
+- **"Just give me only one but best"** (user testing, after the list of alternatives) was rewritten as "which visa other than the H-1B is best?", searched as an H-1B question and answered "can't find that". It now gets one visa to start with, and suggestions are ordered so the top one fits (EB-3 for someone with an offer whose employer won't sponsor an H-1B, not L-1A).
+- **"What does the EB-3 green card require?"** searched all seven green card categories ("green card" matched too) and missed two EB-3 worker groups. A broad name is now dropped when a member is named, and catalog visas pass every relevant chunk.
+- **Comparisons failed verification about 1 time in 2.** The fact-checker couldn't see which visa each source belonged to, so it rejected "the H-1B needs a bachelor's degree" because the H-1B source never says "H-1B". Sources now carry a visa label for both the writer and the fact-checker: 4/4 comparison runs passed first time afterwards.

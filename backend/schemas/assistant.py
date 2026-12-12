@@ -5,6 +5,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from schemas.catalog import Suggestion
+
 MESSAGE_MAX_LEN = 1000
 
 
@@ -17,6 +19,7 @@ class ReplyKind(str, Enum):
     declined = "declined"          # guardrail: legal advice, odds, unsupported visa, ...
     use_form = "use_form"          # couldn't understand / AI unavailable: use the structured form
     unverified = "unverified"      # Sprint 5: answer failed verification twice; sources only
+    suggestions = "suggestions"    # other visas to look into (visa catalog), with their conditions
 
 
 class AssistantState(BaseModel):
@@ -29,6 +32,7 @@ class AssistantState(BaseModel):
     pending_question: Optional[str] = None  # a question to answer once we know the visa
     profile_id: Optional[uuid.UUID] = None  # stored intake_submissions row for the current profile
     visa_type: Optional[str] = None         # matched visa, once known
+    excluded_visas: list[str] = Field(default_factory=list)  # visas they said they can't use
 
 
 class AssistantRequest(BaseModel):
@@ -82,6 +86,7 @@ class AssistantReply(BaseModel):
     asked: Optional[AskedField] = None
     guardrail: Optional[str] = None
     verification: Optional[VerificationOut] = None
+    suggestions: list[Suggestion] = []  # other visas worth a look (visa catalog)
     session_id: Optional[uuid.UUID] = None
     request_id: Optional[uuid.UUID] = None
     state: AssistantState

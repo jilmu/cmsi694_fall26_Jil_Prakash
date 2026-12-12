@@ -38,6 +38,20 @@ class OfferStatus(str, Enum):
     no_offer = "no_offer"
 
 
+class Sponsorship(str, Enum):
+    """Will the employer file an H-1B petition? Only asked when there is a job offer."""
+
+    yes = "yes"
+    no = "no"
+    unsure = "unsure"
+
+
+SPONSORSHIP_LABELS: dict[Sponsorship, str] = {
+    Sponsorship.yes: "Yes, they will sponsor an H-1B",
+    Sponsorship.no: "No, they can't or won't sponsor an H-1B",
+    Sponsorship.unsure: "I'm not sure",
+}
+
 CURRENT_STATUS_LABELS: dict[CurrentStatus, str] = {
     CurrentStatus.in_home_country: "Living in my home country",
     CurrentStatus.student_visa: "On a student visa abroad",
@@ -119,6 +133,7 @@ _FIELD_LABELS = {
     "program": "Program",
     "job_title": "Job title",
     "offer_status": "Offer status",
+    "h1b_sponsor": "H-1B sponsorship",
 }
 
 
@@ -139,6 +154,7 @@ class IntakeCreate(BaseModel):
     # Work branch
     job_title: Optional[str] = None
     offer_status: Optional[OfferStatus] = None
+    h1b_sponsor: Optional[Sponsorship] = None  # optional; "no" rules out the H-1B match
 
     @field_validator("nationality", mode="before")
     @classmethod
@@ -169,10 +185,19 @@ class IntakeCreate(BaseModel):
             labels = ", ".join(_FIELD_LABELS[f] for f in missing)
             raise ValueError(f"{labels} required when intent is '{self.intent.value}'")
         extra = [f for f in forbidden if getattr(self, f) is not None]
+        if self.intent == Intent.study and self.h1b_sponsor is not None:
+            extra.append("h1b_sponsor")
         if extra:
             labels = ", ".join(_FIELD_LABELS[f] for f in extra)
             raise ValueError(f"{labels} not allowed when intent is '{self.intent.value}'")
         return self
+
+
+    def to_record(self) -> dict:
+        """Fields for an IntakeSubmission row (enums the DB stores as text become plain strings)."""
+        data = self.model_dump(exclude={"session_id"})
+        data["h1b_sponsor"] = self.h1b_sponsor.value if self.h1b_sponsor else None
+        return data
 
 
 class IntakeCreated(BaseModel):
@@ -196,6 +221,7 @@ class IntakeRead(BaseModel):
     program: Optional[str] = None
     job_title: Optional[str] = None
     offer_status: Optional[OfferStatus] = None
+    h1b_sponsor: Optional[Sponsorship] = None
     created_at: datetime
 
 
@@ -209,6 +235,7 @@ class IntakeOptions(BaseModel):
     current_statuses: list[Option]
     intents: list[Option]
     offer_statuses: list[Option]
+    sponsorship_statuses: list[Option] = []
     text_min_length: int = TEXT_MIN_LEN
     text_max_length: int = TEXT_MAX_LEN
 
@@ -219,4 +246,5 @@ def build_options() -> IntakeOptions:
         current_statuses=[Option(value=s.value, label=l) for s, l in CURRENT_STATUS_LABELS.items()],
         intents=[Option(value=i.value, label=l) for i, l in INTENT_LABELS.items()],
         offer_statuses=[Option(value=o.value, label=l) for o, l in OFFER_STATUS_LABELS.items()],
+        sponsorship_statuses=[Option(value=o.value, label=l) for o, l in SPONSORSHIP_LABELS.items()],
     )

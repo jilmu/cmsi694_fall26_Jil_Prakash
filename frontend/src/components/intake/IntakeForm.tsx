@@ -5,6 +5,7 @@ import { BookOpen, Briefcase, Loader2, Send } from "lucide-react";
 import {
   EMPTY_INTAKE,
   IntakeSubmitError,
+  SPONSORSHIP_OPTIONS,
   getSessionId,
   submitIntake,
   validateIntake,
@@ -26,7 +27,7 @@ interface IntakeFormProps {
 
 const BRANCH_FIELDS: Record<Intent, IntakeField[]> = {
   study: ["school", "program"],
-  work: ["job_title", "offer_status"],
+  work: ["job_title", "offer_status", "h1b_sponsor"],
 };
 
 export default function IntakeForm({ options, onSubmitted, initialValues, initialErrors }: IntakeFormProps) {
@@ -193,6 +194,21 @@ export default function IntakeForm({ options, onSubmitted, initialValues, initia
               ))}
             </select>
           </Field>
+          {values.offer_status === "have_offer" && (
+            <Field id="h1b_sponsor" label="Will your employer sponsor an H-1B? (optional)" error={errorFor("h1b_sponsor")} optional>
+              <select
+                id="h1b_sponsor"
+                value={values.h1b_sponsor}
+                onChange={(e) => update("h1b_sponsor", e.target.value)}
+                className={inputClass(errorFor("h1b_sponsor"))}
+              >
+                <option value="">Skip this question</option>
+                {(options.sponsorship_statuses?.length ? options.sponsorship_statuses : SPONSORSHIP_OPTIONS).map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </Field>
+          )}
         </div>
       )}
 
@@ -224,11 +240,11 @@ function ErrorText({ id, error }: { id: string; error?: string }) {
   ) : null;
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+function Field({ id, label, error, optional, children }: { id: string; label: string; error?: string; optional?: boolean; children: React.ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-1.5">
-        {label} <span className="text-red-500">*</span>
+        {label} {!optional && <span className="text-red-500">*</span>}
       </label>
       {children}
       <ErrorText id={`${id}-error`} error={error} />
